@@ -1,0 +1,17 @@
+{% extends 'layouts/page.njk' %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">{{ pageTitle }}</h1>
+      <p class="govuk-body">{{ intro }}</p>
+      <p class="govuk-body">{{ knowResponsible }}</p>
+      <h2 class="govuk-heading-m">{{ nextHeading }}</h2>
+      <p class="govuk-body">{{ nextRegulator }}</p>
+      <p class="govuk-body">{{ nextDefra }}</p>
+      <p class="govuk-body govuk-!-margin-top-7">
+        <a class="govuk-link" href="{{ facilitiesPath }}">{{ returnLink }}</a>
+      </p>
+    </div>
+  </div>
+{% endblock %}
