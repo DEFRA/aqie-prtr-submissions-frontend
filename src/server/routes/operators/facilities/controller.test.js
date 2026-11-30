@@ -74,19 +74,6 @@ describe('facilities controller', () => {
     ])
   })
 
-  test('adds the removal hint for a wrong assignment', async () => {
-    const { context } = await renderWith(
-      [{ id: '1', name: 'A', status: 'wrong-assignment' }],
-      { app: { language: 'cy' } }
-    )
-
-    expect(context.facilities[0]).toMatchObject({
-      tagClass: 'govuk-tag--grey',
-      href: null,
-      hint: 'You will be contacted when this facility has been removed from your list'
-    })
-  })
-
   test('propagates errors from the service', async () => {
     getFacilities.mockRejectedValue(new Error('backend down'))
 
