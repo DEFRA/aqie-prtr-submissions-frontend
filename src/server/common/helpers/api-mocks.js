@@ -12,19 +12,9 @@ export const apiMocks = {
       status: 'report-submitted'
     },
     {
-      id: 'f-005',
-      name: 'Celsa Newport Scrap Yard',
-      status: 'report-rejected'
-    },
-    {
       id: 'f-006',
       name: 'Celsa Swansea Scrap Yard',
       status: 'not-started'
-    },
-    {
-      id: 'f-007',
-      name: 'Celsa Wrexham Scrap Yard',
-      status: 'report-approved'
     }
   ]
 }

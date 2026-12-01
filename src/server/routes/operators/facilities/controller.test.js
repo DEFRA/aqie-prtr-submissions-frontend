@@ -23,6 +23,7 @@ describe('facilities controller', () => {
     expect(context).toMatchObject({
       pageTitle: 'Facilities you are responsible for',
       caption: 'Operator data collection',
+      listCorrectHeading: 'Is this list correct?',
       missingFacilityLink: 'Tell us about a missing facility',
       facilityYouAreNoteResponsible:
         'Tell us about a facility you are not responsible for',
@@ -43,20 +44,22 @@ describe('facilities controller', () => {
   })
 
   test.each([
-    ['report-in-progress', 'govuk-tag--yellow', '#'],
-    ['report-submitted', 'govuk-tag--blue', null],
-    ['report-rejected', 'govuk-tag--red', '#'],
-    ['not-started', null, '#'],
-    ['report-approved', 'govuk-tag--green', '#']
-  ])('maps status %s to tag %s and link %s', async (status, tagClass, href) => {
-    const { context } = await renderWith([{ id: '1', name: 'Site', status }])
+    ['report-in-progress', 'Report in progress', 'govuk-tag--yellow', '#'],
+    ['report-submitted', 'Report submitted', 'govuk-tag--blue', null],
+    ['not-started', 'Not started', null, '#']
+  ])(
+    'maps status %s to text %s, tag %s and link %s',
+    async (status, text, tagClass, href) => {
+      const { context } = await renderWith([{ id: '1', name: 'Site', status }])
 
-    expect(context.facilities[0]).toMatchObject({
-      name: 'Site',
-      tagClass,
-      href
-    })
-  })
+      expect(context.facilities[0]).toEqual({
+        title: { text: 'Site' },
+        href,
+        classes: 'govuk-!-padding-top-4 govuk-!-padding-bottom-4',
+        status: tagClass ? { tag: { text, classes: tagClass } } : { text }
+      })
+    }
+  )
 
   test('translates the status text for each facility', async () => {
     const { context } = await renderWith([
@@ -64,14 +67,18 @@ describe('facilities controller', () => {
       { id: '2', name: 'B', status: 'not-started' }
     ])
 
-    expect(context.facilities.map((facility) => facility.statusText)).toEqual([
-      'Report in progress',
-      'Not started'
+    expect(context.facilities.map((facility) => facility.status)).toEqual([
+      { tag: { text: 'Report in progress', classes: 'govuk-tag--yellow' } },
+      { text: 'Not started' }
     ])
-    expect(context.facilities.map((facility) => facility.hint)).toEqual([
-      null,
-      null
+  })
+
+  test('does not link a status that is not in the linked list', async () => {
+    const { context } = await renderWith([
+      { id: '1', name: 'Site', status: 'some-new-status' }
     ])
+
+    expect(context.facilities[0].href).toBeNull()
   })
 
   test('propagates errors from the service', async () => {
