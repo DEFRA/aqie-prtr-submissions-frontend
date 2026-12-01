@@ -12,12 +12,18 @@ const TAG_CLASSES = {
 // Only these statuses can be opened by the operator; any new status is unlinked by default.
 const LINKED_STATUSES = new Set(['not-started', 'report-in-progress'])
 
+// Items follow the govukTaskList macro params.
+const ITEM_CLASSES = 'govuk-!-padding-top-4 govuk-!-padding-bottom-4'
+
 function toViewModel(facility, language) {
+  const text = translate(language, `${TEXT}.status.${facility.status}`)
+  const tagClass = TAG_CLASSES[facility.status]
+
   return {
-    name: facility.name,
+    title: { text: facility.name },
     href: LINKED_STATUSES.has(facility.status) ? '#' : null,
-    statusText: translate(language, `${TEXT}.status.${facility.status}`),
-    tagClass: TAG_CLASSES[facility.status] ?? null
+    classes: ITEM_CLASSES,
+    status: tagClass ? { tag: { text, classes: tagClass } } : { text }
   }
 }
 

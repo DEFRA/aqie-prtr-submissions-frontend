@@ -55,11 +55,16 @@ describe('Operator data collection module', () => {
       'Celsa Manufacturing (UK) Limited, Tremorfa Melt Shop'
     )
     expect(items.first().find('a')).toHaveLength(1)
-    expect(items.first().find('.govuk-tag--yellow').text()).toBe(
+    expect(items.first().find('a').attr('aria-describedby')).toBe(
+      'facility-1-status'
+    )
+    expect(items.first().find('.govuk-tag--yellow').text().trim()).toBe(
       'Report in progress'
     )
     expect(items.eq(1).find('a')).toHaveLength(0)
-    expect(items.eq(1).find('.govuk-tag--blue').text()).toBe('Report submitted')
+    expect(items.eq(1).find('.govuk-tag--blue').text().trim()).toBe(
+      'Report submitted'
+    )
     expect(items.eq(2).find('.govuk-tag')).toHaveLength(0)
     expect(items.eq(2).text()).toContain('Not started')
   })
