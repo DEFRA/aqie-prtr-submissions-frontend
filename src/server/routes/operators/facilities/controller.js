@@ -41,6 +41,7 @@ export const facilitiesController = {
     return h.view('operators/facilities/index', {
       pageTitle: translate(language, `${TEXT}.title`),
       caption: translate(language, `${TEXT}.caption`),
+      listCorrectHeading: translate(language, `${TEXT}.listCorrectHeading`),
       missingFacilityLink: translate(language, `${TEXT}.missingFacilityLink`),
       facilityYouAreNoteResponsible: translate(
         language,

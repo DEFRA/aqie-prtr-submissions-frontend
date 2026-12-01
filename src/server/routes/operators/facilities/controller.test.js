@@ -23,6 +23,7 @@ describe('facilities controller', () => {
     expect(context).toMatchObject({
       pageTitle: 'Facilities you are responsible for',
       caption: 'Operator data collection',
+      listCorrectHeading: 'Is this list correct?',
       missingFacilityLink: 'Tell us about a missing facility',
       facilityYouAreNoteResponsible:
         'Tell us about a facility you are not responsible for',

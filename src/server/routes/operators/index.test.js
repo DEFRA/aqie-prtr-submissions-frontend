@@ -76,6 +76,8 @@ describe('Operator data collection module', () => {
       .map((_i, el) => $(el).text())
       .get()
 
+    expect($('main h2').text()).toBe('Is this list correct?')
+    expect($('main h2').nextAll('p').find('a')).toHaveLength(2)
     expect(links).toEqual([
       'Tell us about a missing facility',
       'Tell us about a facility you are not responsible for'
