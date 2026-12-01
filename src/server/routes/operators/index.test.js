@@ -50,7 +50,7 @@ describe('Operator data collection module', () => {
     const $ = cheerio.load(response.payload)
     const items = $('[data-testid="facilities-list"] li')
 
-    expect(items).toHaveLength(5)
+    expect(items).toHaveLength(3)
     expect(items.first().text()).toContain(
       'Celsa Manufacturing (UK) Limited, Tremorfa Melt Shop'
     )
@@ -60,10 +60,8 @@ describe('Operator data collection module', () => {
     )
     expect(items.eq(1).find('a')).toHaveLength(0)
     expect(items.eq(1).find('.govuk-tag--blue').text()).toBe('Report submitted')
-    expect(items.eq(2).find('.govuk-tag--red').text()).toBe('Report rejected')
-    expect(items.eq(3).find('.govuk-tag')).toHaveLength(0)
-    expect(items.eq(3).text()).toContain('Not started')
-    expect(items.eq(4).find('.govuk-tag--green').text()).toBe('Report approved')
+    expect(items.eq(2).find('.govuk-tag')).toHaveLength(0)
+    expect(items.eq(2).text()).toContain('Not started')
   })
 
   test('GET /operators/facilities shows the two help links in order', async () => {

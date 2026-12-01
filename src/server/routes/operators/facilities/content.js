@@ -10,9 +10,7 @@ export const content = {
     status: {
       'report-in-progress': 'Report in progress',
       'report-submitted': 'Report submitted',
-      'report-rejected': 'Report rejected',
-      'not-started': 'Not started',
-      'report-approved': 'Report approved'
+      'not-started': 'Not started'
     }
   },
   cy: {
@@ -23,14 +21,10 @@ export const content = {
     facilityYouAreNoteResponsible:
       'Tell us about a facility you are not responsible for',
     noFacilities: 'There are no facilities assigned to you.',
-    wrongAssignmentHint:
-      'You will be contacted when this facility has been removed from your list',
     status: {
       'report-in-progress': 'Report in progress',
       'report-submitted': 'Report submitted',
-      'report-rejected': 'Report rejected',
-      'not-started': 'Not started',
-      'report-approved': 'Report approved'
+      'not-started': 'Not started'
     }
   }
 }

@@ -46,9 +46,7 @@ describe('facilities controller', () => {
   test.each([
     ['report-in-progress', 'govuk-tag--yellow', '#'],
     ['report-submitted', 'govuk-tag--blue', null],
-    ['report-rejected', 'govuk-tag--red', '#'],
-    ['not-started', null, '#'],
-    ['report-approved', 'govuk-tag--green', '#']
+    ['not-started', null, '#']
   ])('maps status %s to tag %s and link %s', async (status, tagClass, href) => {
     const { context } = await renderWith([{ id: '1', name: 'Site', status }])
 
@@ -69,10 +67,14 @@ describe('facilities controller', () => {
       'Report in progress',
       'Not started'
     ])
-    expect(context.facilities.map((facility) => facility.hint)).toEqual([
-      null,
-      null
+  })
+
+  test('does not link a status that is not in the linked list', async () => {
+    const { context } = await renderWith([
+      { id: '1', name: 'Site', status: 'some-new-status' }
     ])
+
+    expect(context.facilities[0].href).toBeNull()
   })
 
   test('propagates errors from the service', async () => {
