@@ -5,31 +5,25 @@ const TEXT = 'operators.facilities'
 
 // Tag colour per status; statuses without an entry render as plain text.
 const TAG_CLASSES = {
-  'wrong-assignment': 'govuk-tag--grey',
-  'zero-return-submitted': 'govuk-tag--blue',
   'report-in-progress': 'govuk-tag--yellow',
-  'report-submitted': 'govuk-tag--blue',
-  'report-rejected': 'govuk-tag--red',
-  'report-approved': 'govuk-tag--green'
+  'report-submitted': 'govuk-tag--blue'
 }
 
-// Facilities in these statuses can no longer be opened by the operator.
-const NON_LINKED_STATUSES = new Set([
-  'wrong-assignment',
-  'zero-return-submitted',
-  'report-submitted'
-])
+// Only these statuses can be opened by the operator; any new status is unlinked by default.
+const LINKED_STATUSES = new Set(['not-started', 'report-in-progress'])
+
+// Items follow the govukTaskList macro params.
+const ITEM_CLASSES = 'govuk-!-padding-top-4 govuk-!-padding-bottom-4'
 
 function toViewModel(facility, language) {
+  const text = translate(language, `${TEXT}.status.${facility.status}`)
+  const tagClass = TAG_CLASSES[facility.status]
+
   return {
-    name: facility.name,
-    href: NON_LINKED_STATUSES.has(facility.status) ? null : '#',
-    statusText: translate(language, `${TEXT}.status.${facility.status}`),
-    tagClass: TAG_CLASSES[facility.status] ?? null,
-    hint:
-      facility.status === 'wrong-assignment'
-        ? translate(language, `${TEXT}.wrongAssignmentHint`)
-        : null
+    title: { text: facility.name },
+    href: LINKED_STATUSES.has(facility.status) ? '#' : null,
+    classes: ITEM_CLASSES,
+    status: tagClass ? { tag: { text, classes: tagClass } } : { text }
   }
 }
 
@@ -41,6 +35,7 @@ export const facilitiesController = {
     return h.view('operators/facilities/index', {
       pageTitle: translate(language, `${TEXT}.title`),
       caption: translate(language, `${TEXT}.caption`),
+      listCorrectHeading: translate(language, `${TEXT}.listCorrectHeading`),
       missingFacilityLink: translate(language, `${TEXT}.missingFacilityLink`),
       facilityYouAreNoteResponsible: translate(
         language,
