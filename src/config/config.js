@@ -72,6 +72,21 @@ export const config = convict({
     format: Boolean,
     default: isTest
   },
+  cdpEnvironment: {
+    doc: 'The CDP environment the app is running in, with "local" for a laptop',
+    format: [
+      'local',
+      'infra-dev',
+      'management',
+      'dev',
+      'test',
+      'perf-test',
+      'ext-test',
+      'prod'
+    ],
+    default: 'local',
+    env: 'ENVIRONMENT'
+  },
   featureFlags: {
     nationalRegulatorsFeatureEnabled: {
       doc: 'Enable the national-regulators module. When false its routes are not registered and return 404',
@@ -235,6 +250,15 @@ export const config = convict({
       env: 'BACKEND_API_MOCK_ENABLED'
     }
   },
+  accessStub: {
+    credential: {
+      doc: 'TEMPORARY: one of the submissions backends stub credential sent until sign in dunctionality is ready',
+      format: String,
+      default: '',
+      env: 'ACCESS_STUB_CREDENTIAL',
+      sensitive: true
+    }
+  },
   tracing: {
     header: {
       doc: 'Which header to track',
@@ -290,3 +314,11 @@ export const config = convict({
 })
 
 config.validate({ allowed: 'strict' })
+
+// The backend's test credentials must never be used in prod.
+if (
+  config.get('accessStub.credential') &&
+  config.get('cdpEnvironment') === 'prod'
+) {
+  throw new Error('ACCESS_STUB_CREDENTIAL must not be set in prod')
+}
