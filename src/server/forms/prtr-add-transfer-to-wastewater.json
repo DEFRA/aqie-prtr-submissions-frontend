@@ -1,0 +1,798 @@
+{
+  "name": "PRTR add transfer to wastewater",
+  "engine": "V2",
+  "schema": 2,
+  "startPage": "/summary",
+  "pages": [
+    {
+      "title": "",
+      "path": "/which-pollutant-was-transferred-to-wastewater",
+      "components": [
+        {
+          "type": "AutocompleteField",
+          "title": "Which pollutant was transferred to wastewater?",
+          "name": "CoiqsH",
+          "shortDescription": "Name of pollutant",
+          "hint": "Report one pollutant at a time. Start typing the name of a pollutant, then select it from the list",
+          "list": "593099a8-9e0c-43c7-98d4-da79c6d2a9f7",
+          "errorDescription": "a pollutant",
+          "options": {
+            "required": true
+          },
+          "schema": {},
+          "id": "db0fe477-1543-40c6-9089-f95dd8b286ab"
+        }
+      ],
+      "next": [],
+      "id": "051b28d1-8724-44fb-b2b3-7d056c12f29c"
+    },
+    {
+      "title": "[Endosulphan] transferred to wastewater",
+      "path": "/endosulphan-transferred-to-wastewater",
+      "components": [
+        {
+          "type": "NumberField",
+          "title": "What was the total amount transferred?",
+          "name": "EmNwoj",
+          "shortDescription": "Amount transferred",
+          "hint": "",
+          "errorDescription": "the total amount transferred",
+          "options": {
+            "required": true,
+            "classes": "govuk-input--width-10",
+            "prefix": "",
+            "suffix": "kg"
+          },
+          "schema": {},
+          "id": "20fdd2b7-d06b-4403-87b2-607a9dcfa463"
+        },
+        {
+          "type": "RadiosField",
+          "title": "Was any of the total amount transferred accidentally?",
+          "name": "rCtmTC",
+          "shortDescription": "Was any of the amount transferred accidentally?",
+          "hint": "",
+          "list": "4b79627b-12b9-4f02-beda-3cd42f4591bb",
+          "errorDescription": "whether any of the total was transferred accidentally",
+          "options": {
+            "required": true
+          },
+          "schema": {},
+          "id": "63e74746-9725-42a7-90fc-3cda4fa921ec"
+        }
+      ],
+      "next": [],
+      "id": "8b250175-492a-4131-a1fa-70e8d8c7eca8"
+    },
+    {
+      "title": "",
+      "path": "/how-much-of-the-total-was-transferred-accidentally",
+      "components": [
+        {
+          "type": "NumberField",
+          "title": "How much of the total was transferred accidentally?",
+          "name": "mgmqEm",
+          "shortDescription": "Amount transferred accidentally",
+          "hint": "You entered a total amount of [200,000.70kg] of [endosulphan] transferred to wastewater",
+          "errorDescription": "the amount transferred accidentally",
+          "options": {
+            "required": true,
+            "classes": "govuk-input--width-10",
+            "prefix": "",
+            "suffix": "kg"
+          },
+          "schema": {},
+          "id": "805e33ee-1e17-4c45-868e-4744de867882"
+        }
+      ],
+      "next": [],
+      "id": "6cae9380-0cb2-40f7-a22b-958db883d8d6",
+      "condition": "1f726bc7-8304-457b-93ec-efed0872a1fa"
+    },
+    {
+      "title": "",
+      "path": "/how-did-you-get-the-data-for-endosulphan-transferred-to-wastewater",
+      "components": [
+        {
+          "type": "RadiosField",
+          "title": "How did you get the data for [endosulphan] transferred to wastewater?",
+          "name": "wYwxFc",
+          "shortDescription": "How did you get the data?",
+          "hint": "",
+          "list": "cef05918-a58c-45fa-9a61-b8da07dc0b55",
+          "errorDescription": "an option",
+          "options": {
+            "required": true
+          },
+          "schema": {},
+          "id": "0432a086-528c-4d0a-aded-4e94c6e372d3"
+        }
+      ],
+      "next": [],
+      "id": "96b58db8-3020-4dc1-83d5-d9dfc1d21e4d"
+    },
+    {
+      "title": "Measured data",
+      "path": "/measured-data",
+      "components": [
+        {
+          "id": "f7417bb8-ba4c-4c88-93f5-2ad24377815a",
+          "type": "Markdown",
+          "content": "[Read more about these data methods](https://www.gov.uk/guidance/uk-pollutant-release-and-transfer-register-prtr-data-sets#methods-for-obtaining-data){:target=\"_blank\"}",
+          "options": {},
+          "schema": {}
+        },
+        {
+          "type": "RadiosField",
+          "title": "What measurement method did you use?",
+          "name": "aTJBQK",
+          "shortDescription": "Method of measurement",
+          "hint": "",
+          "list": "3f15afc7-5855-4a77-9251-721e78fa5967",
+          "errorDescription": "a measurement method",
+          "options": {
+            "required": true
+          },
+          "schema": {},
+          "id": "b3f5a7ed-bbb3-4770-8157-1715e41a372f"
+        }
+      ],
+      "next": [],
+      "id": "746df893-72af-402d-9453-1654e16a811b",
+      "condition": "063dcfc6-3527-4c1b-8639-8fef8bd40de3"
+    },
+    {
+      "title": "Calculated data",
+      "path": "/calculated-data",
+      "components": [
+        {
+          "id": "d8aa98de-3cb8-4be3-972c-c36511896d82",
+          "type": "Markdown",
+          "content": "[Read more about these data methods](https://www.gov.uk/guidance/uk-pollutant-release-and-transfer-register-prtr-data-sets#methods-for-obtaining-data){:target=\"_blank\"}",
+          "options": {},
+          "schema": {}
+        },
+        {
+          "type": "RadiosField",
+          "title": "What calculation method did you use?",
+          "name": "SKrPNf",
+          "shortDescription": "Method of calculation",
+          "hint": "",
+          "list": "5b276c3e-23e9-48df-866d-1c0eb992c9e6",
+          "errorDescription": "a calculation method",
+          "options": {
+            "required": true
+          },
+          "schema": {},
+          "id": "c7e19967-5175-46a1-831f-f13970d9413c"
+        }
+      ],
+      "next": [],
+      "id": "d79544fd-7231-4c08-b457-88cb7c671603",
+      "condition": "4162161b-8a8b-4094-9cbd-4bdc09ec9903"
+    },
+    {
+      "id": "449a45f6-4541-4a46-91bd-8b8931b07b50",
+      "title": "",
+      "path": "/summary",
+      "controller": "SummaryPageController",
+      "next": []
+    }
+  ],
+  "conditions": [
+    {
+      "items": [
+        {
+          "id": "c5fe574e-f0f9-4d91-8a80-c8cbe7198d0a",
+          "componentId": "63e74746-9725-42a7-90fc-3cda4fa921ec",
+          "operator": "is",
+          "value": true,
+          "type": "BooleanValue"
+        }
+      ],
+      "displayName": "yes-accidental",
+      "id": "d0bfc772-c7c8-4f8e-9302-8b5adfa23fad"
+    },
+    {
+      "items": [
+        {
+          "id": "0e6ed432-87e6-4b0c-9fc2-79b0f3833740",
+          "componentId": "0432a086-528c-4d0a-aded-4e94c6e372d3",
+          "operator": "is",
+          "value": {
+            "itemId": ["5949e190-18ba-4b08-99e5-cdc7e5d46259"],
+            "listId": "cef05918-a58c-45fa-9a61-b8da07dc0b55"
+          },
+          "type": "ListItemRef"
+        }
+      ],
+      "displayName": "measured-selected",
+      "id": "063dcfc6-3527-4c1b-8639-8fef8bd40de3"
+    },
+    {
+      "items": [
+        {
+          "id": "2bcb9560-986f-49c5-b82d-c5d376e2a3f9",
+          "componentId": "0432a086-528c-4d0a-aded-4e94c6e372d3",
+          "operator": "is",
+          "value": {
+            "itemId": ["4938a29b-a13b-4a72-9ada-1d75c38f43ae"],
+            "listId": "cef05918-a58c-45fa-9a61-b8da07dc0b55"
+          },
+          "type": "ListItemRef"
+        }
+      ],
+      "displayName": "calculated-selected",
+      "id": "4162161b-8a8b-4094-9cbd-4bdc09ec9903"
+    },
+    {
+      "items": [
+        {
+          "id": "fd033e2c-6b4a-4ee2-bd21-af18d15f6024",
+          "componentId": "63e74746-9725-42a7-90fc-3cda4fa921ec",
+          "operator": "is",
+          "value": {
+            "itemId": ["57b681d5-a4bc-46c8-a3c0-ca3975f59e38"],
+            "listId": "4b79627b-12b9-4f02-beda-3cd42f4591bb"
+          },
+          "type": "ListItemRef"
+        }
+      ],
+      "displayName": "yes-accidental2",
+      "id": "1f726bc7-8304-457b-93ec-efed0872a1fa"
+    }
+  ],
+  "sections": [],
+  "lists": [
+    {
+      "name": "LLFPHD",
+      "title": "List for question CoiqsH",
+      "type": "string",
+      "items": [
+        {
+          "id": "7e42ff4f-7de3-4282-9861-09f6ca0a936e",
+          "text": "1,2,3,4,5,6-hexachlorocyclohexane(HCH)",
+          "value": "1,2,3,4,5,6-hexachlorocyclohexane(HCH)"
+        },
+        {
+          "id": "050c55ee-6b50-43de-9db7-e24ff482f9c6",
+          "text": "1,2-dichloroethane (EDC)",
+          "value": "1,2-dichloroethane (EDC)"
+        },
+        {
+          "id": "93b28a6a-8316-403e-a486-06c27358c93d",
+          "text": "Alachlor",
+          "value": "Alachlor"
+        },
+        {
+          "id": "2638f6db-9941-4cb8-8381-6564848ac21a",
+          "text": "Aldrin",
+          "value": "Aldrin"
+        },
+        {
+          "id": "8146ecae-547c-427d-8191-6c9ccb538150",
+          "text": "Anthracene",
+          "value": "Anthracene"
+        },
+        {
+          "id": "eb9d088c-dfda-4ebe-856f-0faef2d02951",
+          "text": "Arsenic and compounds (as As)",
+          "value": "Arsenic and compounds (as As)"
+        },
+        {
+          "id": "4b9b1008-9c7b-4903-8a54-ee3527337a76",
+          "text": "Asbestos",
+          "value": "Asbestos"
+        },
+        {
+          "id": "f0176bef-053c-4faa-b1e7-356aa715679a",
+          "text": "Atrazine",
+          "value": "Atrazine"
+        },
+        {
+          "id": "26961470-8ea3-4659-a991-bd75af8e8409",
+          "text": "Benzene",
+          "value": "Benzene"
+        },
+        {
+          "id": "4a72af54-a66e-4b68-894b-f6e3bfb515d6",
+          "text": "Benzo(g,h,i)perylene",
+          "value": "Benzo(g,h,i)perylene"
+        },
+        {
+          "id": "0a1dde6d-d7c6-43d3-b932-79783ad88eaf",
+          "text": "Brominated diphenylethers (PBDE)",
+          "value": "Brominated diphenylethers (PBDE)"
+        },
+        {
+          "id": "75d1515f-de0d-4341-bd6b-8b1005436d9f",
+          "text": "Cadmium and compounds (as Cd)",
+          "value": "Cadmium and compounds (as Cd)"
+        },
+        {
+          "id": "7725ed6e-9406-4222-b69b-87e306290775",
+          "text": "Chlordane",
+          "value": "Chlordane"
+        },
+        {
+          "id": "1b9378cb-d21b-45b7-8f53-5cd7d19564f9",
+          "text": "Chlordecone",
+          "value": "Chlordecone"
+        },
+        {
+          "id": "406a5aad-6745-4e18-8f18-79221a3d61f3",
+          "text": "Chlorfenvinphos",
+          "value": "Chlorfenvinphos"
+        },
+        {
+          "id": "c1c09c57-1146-435c-abd6-bff84d61fb9d",
+          "text": "Chlorides (as total Cl)",
+          "value": "Chlorides (as total Cl)"
+        },
+        {
+          "id": "00daee65-3178-4665-bb16-b77aa424d1da",
+          "text": "Chloro-alkanes, C10-C13",
+          "value": "Chloro-alkanes, C10-C13"
+        },
+        {
+          "id": "f706bd9b-9660-4803-8a37-c1592ed14200",
+          "text": "Chlorpyrifos",
+          "value": "Chlorpyrifos"
+        },
+        {
+          "id": "ee31c2e0-7a6e-4078-b3dc-427b4d9f23a4",
+          "text": "Chromium and compounds (as Cr)",
+          "value": "Chromium and compounds (as Cr)"
+        },
+        {
+          "id": "7f70a1d8-702c-4642-8e6a-99889a68a484",
+          "text": "Copper and compounds (as Cu)",
+          "value": "Copper and compounds (as Cu)"
+        },
+        {
+          "id": "7bdc3b71-979f-4e32-bc7e-ad6a1fe0a083",
+          "text": "Cyanides (as total CN)",
+          "value": "Cyanides (as total CN)"
+        },
+        {
+          "id": "8ea1e3e2-d812-45a4-b367-0f7ca7af8e9c",
+          "text": "DDT",
+          "value": "DDT"
+        },
+        {
+          "id": "735b5d20-e539-4cc5-9aed-ee7bbc65e810",
+          "text": "Di-(2-ethyl hexyl) phthalate (DEHP)",
+          "value": "Di-(2-ethyl hexyl) phthalate (DEHP)"
+        },
+        {
+          "id": "87bf50e7-bb08-4f0c-929c-269d83cf6060",
+          "text": "Dichloromethane (DCM)",
+          "value": "Dichloromethane (DCM)"
+        },
+        {
+          "id": "a499b449-f846-4b8a-b051-19f1e17579e9",
+          "text": "Dieldrin",
+          "value": "Dieldrin"
+        },
+        {
+          "id": "6a46aeee-dd7b-4e17-9eed-30ecf54f502e",
+          "text": "Diuron",
+          "value": "Diuron"
+        },
+        {
+          "id": "42bbc8f0-9b64-4cdd-9a3b-876574a0342e",
+          "text": "Endosulphan",
+          "value": "Endosulphan"
+        },
+        {
+          "id": "0ae941c5-956b-44ee-a174-44ab4ab64f8b",
+          "text": "Endrin",
+          "value": "Endrin"
+        },
+        {
+          "id": "4a8c7dbb-4463-4574-ab52-9a0b5a93ea56",
+          "text": "Ethyl benzene",
+          "value": "Ethyl benzene"
+        },
+        {
+          "id": "c9aa37c3-c5e0-4333-a98c-d849247aa432",
+          "text": "Ethylene oxide",
+          "value": "Ethylene oxide"
+        },
+        {
+          "id": "e01ed26c-eccd-48a6-85ca-024a058071be",
+          "text": "Fluoranthene",
+          "value": "Fluoranthene"
+        },
+        {
+          "id": "81fcaacc-9d6a-462f-bbae-f7093b7127fd",
+          "text": "Fluorides (as total F)",
+          "value": "Fluorides (as total F)"
+        },
+        {
+          "id": "25827d54-47c2-42fe-a9c8-5f31e55a78fe",
+          "text": "Halogenated organic compounds (as AOX)",
+          "value": "Halogenated organic compounds (as AOX)"
+        },
+        {
+          "id": "48405886-68b7-4c51-ac79-a8ac81aa0991",
+          "text": "Heptachlor",
+          "value": "Heptachlor"
+        },
+        {
+          "id": "2deb82a9-ad6a-4f07-9a4a-a61e47ba5fc7",
+          "text": "Hexabromobiphenyl",
+          "value": "Hexabromobiphenyl"
+        },
+        {
+          "id": "0dc95b65-e725-4695-8275-a84238cfe160",
+          "text": "Hexachlorobenzene (HCB)",
+          "value": "Hexachlorobenzene (HCB)"
+        },
+        {
+          "id": "b26767c7-3f58-42ac-a99c-9c3aefe38192",
+          "text": "Hexachlorobutadiene (HCBD)",
+          "value": "Hexachlorobutadiene (HCBD)"
+        },
+        {
+          "id": "ae80ebb3-bc71-4551-b721-0d36a8b06848",
+          "text": "Isodrin",
+          "value": "Isodrin"
+        },
+        {
+          "id": "3044f19e-0329-4aa5-896b-bae47f737d34",
+          "text": "Isoproturon",
+          "value": "Isoproturon"
+        },
+        {
+          "id": "f5c8c9e5-84e2-467f-9819-c86b0315023a",
+          "text": "Lead and compounds (as Pb)",
+          "value": "Lead and compounds (as Pb)"
+        },
+        {
+          "id": "1b9ed5b6-2736-440d-8114-6fd1a907213b",
+          "text": "Lindane",
+          "value": "Lindane"
+        },
+        {
+          "id": "64fac892-6bd6-48c3-bcb6-766e9219d59c",
+          "text": "Mercury and compounds (as Hg)",
+          "value": "Mercury and compounds (as Hg)"
+        },
+        {
+          "id": "e52a0033-1425-4309-8f4e-e11ad0009f66",
+          "text": "Mirex",
+          "value": "Mirex"
+        },
+        {
+          "id": "610f44d5-c78c-4acd-9e9a-8109055913ec",
+          "text": "Naphthalene",
+          "value": "Naphthalene"
+        },
+        {
+          "id": "03e778d5-9149-4199-8c38-91a4ad919242",
+          "text": "Nickel and compounds (as Ni)",
+          "value": "Nickel and compounds (as Ni)"
+        },
+        {
+          "id": "283f89b0-03dc-434d-93b9-edba15d75b0d",
+          "text": "Nonylphenol and Nonylphenol ethoxylates (NP/NPEs)",
+          "value": "Nonylphenol and Nonylphenol ethoxylates (NP/NPEs)"
+        },
+        {
+          "id": "d4e6d93f-d94d-4a9c-b658-f3f55d7d5bf7",
+          "text": "Octylphenols and Octylphenol ethoxylates",
+          "value": "Octylphenols and Octylphenol ethoxylates"
+        },
+        {
+          "id": "6388020d-1c74-41a8-9dbd-239df2b043c9",
+          "text": "Organotin compounds(as total Sn)",
+          "value": "Organotin compounds(as total Sn)"
+        },
+        {
+          "id": "f28c2318-b871-457b-884b-96821024bc3d",
+          "text": "PCDD + PCDF (dioxins + furans) (as Teq)",
+          "value": "PCDD + PCDF (dioxins + furans) (as Teq)"
+        },
+        {
+          "id": "28d16e45-706a-44f9-b336-d22b6b2cabee",
+          "text": "Pentachlorobenzene",
+          "value": "Pentachlorobenzene"
+        },
+        {
+          "id": "7601a61d-aa54-46bc-8d04-ba037e5a337e",
+          "text": "Pentachlorophenol (PCP)",
+          "value": "Pentachlorophenol (PCP)"
+        },
+        {
+          "id": "f360989c-34ac-428b-bf7a-ed992af0bbf6",
+          "text": "Phenols (as total C)m",
+          "value": "Phenols (as total C)m"
+        },
+        {
+          "id": "04088613-966a-408e-8133-0e2e96462c27",
+          "text": "Polychlorinated biphenyls (PCBs)",
+          "value": "Polychlorinated biphenyls (PCBs)"
+        },
+        {
+          "id": "032c8d15-7992-451c-92e5-bfe8c6e566bd",
+          "text": "Polycyclic aromatic hydrocarbons (PAHs)",
+          "value": "Polycyclic aromatic hydrocarbons (PAHs)"
+        },
+        {
+          "id": "93814b73-cfaa-4a0a-a1a8-3d995ed048f3",
+          "text": "Simazine",
+          "value": "Simazine"
+        },
+        {
+          "id": "4ff311bd-e93e-4248-918a-ebc0fde36da5",
+          "text": "Tetrachloroethylene (PER)",
+          "value": "Tetrachloroethylene (PER)"
+        },
+        {
+          "id": "fc0c7756-8fab-4b9e-aedc-9fc543094b74",
+          "text": "Tetrachloromethane (TCM)",
+          "value": "Tetrachloromethane (TCM)"
+        },
+        {
+          "id": "7c2a6af0-1ba5-4a78-8fae-fdd5b225f61e",
+          "text": "Toluene",
+          "value": "Toluene"
+        },
+        {
+          "id": "0bfbd38e-5c8e-4161-9997-b05226012981",
+          "text": "Total nitrogen",
+          "value": "Total nitrogen"
+        },
+        {
+          "id": "21484416-b7f9-4eb2-84fb-dedb626cdf93",
+          "text": "Total organic carbon (TOC) (as total C or COD/3)",
+          "value": "Total organic carbon (TOC) (as total C or COD/3)"
+        },
+        {
+          "id": "a78176d6-c5de-42a0-928e-02f65081c9e3",
+          "text": "Total phosphorus",
+          "value": "Total phosphorus"
+        },
+        {
+          "id": "d98b9aaa-b978-4b5e-b526-05fe181964e9",
+          "text": "Toxaphene",
+          "value": "Toxaphene"
+        },
+        {
+          "id": "4bf64d57-9ca3-4ec5-ad52-85c2a5bd7984",
+          "text": "Tributyltin and compounds",
+          "value": "Tributyltin and compounds"
+        },
+        {
+          "id": "80e59214-9939-4d76-adf7-bc02fb9e45c9",
+          "text": "Trichlorobenzenes (TCBs) (all isomers)",
+          "value": "Trichlorobenzenes (TCBs) (all isomers)"
+        },
+        {
+          "id": "67fcf2d3-eef3-4ce6-9b44-e371e78bd1c5",
+          "text": "Trichloroethylene",
+          "value": "Trichloroethylene"
+        },
+        {
+          "id": "962ed974-8e19-44ac-8609-d0ccb32464f2",
+          "text": "Trichloromethane",
+          "value": "Trichloromethane"
+        },
+        {
+          "id": "c84f72b9-9e04-4867-b729-d643c242b7da",
+          "text": "Trifluralin",
+          "value": "Trifluralin"
+        },
+        {
+          "id": "f58667b1-8bcb-4e05-90bf-7883c2df2d1d",
+          "text": "Triphenyltin and compounds",
+          "value": "Triphenyltin and compounds"
+        },
+        {
+          "id": "2339c0c5-3473-40cb-942f-58611a3a6c77",
+          "text": "Vinyl chloride",
+          "value": "Vinyl chloride"
+        },
+        {
+          "id": "9537206d-10d2-498f-98c3-d0b9f40636c5",
+          "text": "Xylenes",
+          "value": "Xylenes"
+        },
+        {
+          "id": "7929c1de-868e-43ef-82a0-ee5536e64225",
+          "text": "Zinc and compounds (as Zn)",
+          "value": "Zinc and compounds (as Zn)"
+        }
+      ],
+      "id": "593099a8-9e0c-43c7-98d4-da79c6d2a9f7"
+    },
+    {
+      "name": "upfTmT",
+      "title": "List for question wYwxFc",
+      "type": "string",
+      "items": [
+        {
+          "id": "5949e190-18ba-4b08-99e5-cdc7e5d46259",
+          "text": "Measured",
+          "value": "Measured"
+        },
+        {
+          "id": "4938a29b-a13b-4a72-9ada-1d75c38f43ae",
+          "text": "Calculated",
+          "value": "Calculated"
+        },
+        {
+          "id": "2f606d7d-3813-4fdc-a5b7-9d09209b8902",
+          "text": "Estimated",
+          "value": "Estimated"
+        }
+      ],
+      "id": "cef05918-a58c-45fa-9a61-b8da07dc0b55"
+    },
+    {
+      "name": "vOqAlv",
+      "title": "List for question aTJBQK",
+      "type": "string",
+      "items": [
+        {
+          "id": "3b16cf45-d6b6-4a8f-8902-1a690638e0b2",
+          "text": "M-ALT",
+          "value": "M-ALT"
+        },
+        {
+          "id": "d88f741d-dad5-464a-b344-651713ed00b5",
+          "text": "M-CRM",
+          "value": "M-CRM"
+        },
+        {
+          "id": "fd4da6dc-a3a8-4ff3-bf06-cd3c1ac77caf",
+          "text": "M-ETS",
+          "value": "M-ETS"
+        },
+        {
+          "id": "b9ec2151-216c-492e-8fe2-2a8686b25faf",
+          "text": "M-INT",
+          "value": "M-INT"
+        },
+        {
+          "id": "4e687bf4-298f-45e4-a58b-6f8a190b63eb",
+          "text": "M-IPCC",
+          "value": "M-IPCC"
+        },
+        {
+          "id": "54033756-85b5-4f60-a522-8590059d5660",
+          "text": "M-MAB",
+          "value": "M-MAB"
+        },
+        {
+          "id": "fea278f3-3104-435d-89b9-4158464314ca",
+          "text": "M-NRB",
+          "value": "M-NRB"
+        },
+        {
+          "id": "796e4ddb-4530-46ec-9dfc-9718ec22ee72",
+          "text": "M-OTH",
+          "value": "M-OTH"
+        },
+        {
+          "id": "03d6ee3a-4433-4d3e-ae31-82ee525bfeb6",
+          "text": "M-PER",
+          "value": "M-PER"
+        },
+        {
+          "id": "7771f5dc-6d40-4859-b0cd-858bbca15230",
+          "text": "M-SSC",
+          "value": "M-SSC"
+        },
+        {
+          "id": "bf2e04b3-3a23-4a50-a82d-9f405d28856f",
+          "text": "M-UNECE/EMEP",
+          "value": "M-UNECE/EMEP"
+        },
+        {
+          "id": "d36a531e-e3a3-4a0d-b6c0-270873270ddb",
+          "text": "M-WEIGH",
+          "value": "M-WEIGH"
+        }
+      ],
+      "id": "3f15afc7-5855-4a77-9251-721e78fa5967"
+    },
+    {
+      "name": "ZZCrsr",
+      "title": "List for question SKrPNf",
+      "type": "string",
+      "items": [
+        {
+          "id": "2d4fe39c-1d46-4a70-9470-4de42c08a94c",
+          "text": "C-ALT",
+          "value": "C-ALT"
+        },
+        {
+          "id": "4697699a-6501-4618-8c16-70a12880951f",
+          "text": "C-CRM",
+          "value": "C-CRM"
+        },
+        {
+          "id": "6dd39bf1-12a1-4db3-9212-098fd394e21d",
+          "text": "C-ETS",
+          "value": "C-ETS"
+        },
+        {
+          "id": "460740dc-0ca4-43a0-90a7-54996a97375c",
+          "text": "C-INT",
+          "value": "C-INT"
+        },
+        {
+          "id": "e3a60c5f-2dde-425a-9ada-57d56f73c614",
+          "text": "C-IPCC",
+          "value": "C-IPCC"
+        },
+        {
+          "id": "892f5504-4caf-4a8f-9ac0-3badcba2b2d3",
+          "text": "C-MAB",
+          "value": "C-MAB"
+        },
+        {
+          "id": "c6736fe9-70e0-48d1-b6bc-510481bab090",
+          "text": "C-NRB",
+          "value": "C-NRB"
+        },
+        {
+          "id": "10dd5ade-4132-4389-8bc8-a3a8c59f6958",
+          "text": "C-OTH",
+          "value": "C-OTH"
+        },
+        {
+          "id": "0bfc0108-c312-4e4e-a491-dd4182ddfd52",
+          "text": "C-PER",
+          "value": "C-PER"
+        },
+        {
+          "id": "b4d736cb-ed12-4f0c-9fbf-368f70df5e4a",
+          "text": "C-SSC",
+          "value": "C-SSC"
+        },
+        {
+          "id": "4b1c6b52-7235-40aa-b039-a1056e68c126",
+          "text": "C-UNECE/EMEP",
+          "value": "C-UNECE/EMEP"
+        },
+        {
+          "id": "b988639c-d3f6-4708-9227-e2090a5b1af4",
+          "text": "C-WEIGH",
+          "value": "C-WEIGH"
+        }
+      ],
+      "id": "5b276c3e-23e9-48df-866d-1c0eb992c9e6"
+    },
+    {
+      "name": "Dmhctw",
+      "title": "List for question rCtmTC",
+      "type": "string",
+      "items": [
+        {
+          "id": "57b681d5-a4bc-46c8-a3c0-ca3975f59e38",
+          "text": "Yes",
+          "value": "Yes"
+        },
+        {
+          "id": "d36ec393-3608-4526-814e-306496b800da",
+          "text": "No",
+          "value": "No"
+        }
+      ],
+      "id": "4b79627b-12b9-4f02-beda-3cd42f4591bb"
+    }
+  ],
+  "metadata": {
+    "$$__formVersion": {
+      "versionNumber": 82,
+      "createdAt": "2026-12-02T13:18:23.767Z"
+    }
+  },
+  "options": {
+    "showReferenceNumber": false,
+    "disableUserFeedback": true
+  }
+}
