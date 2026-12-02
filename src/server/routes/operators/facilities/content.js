@@ -9,7 +9,7 @@ export const content = {
     noFacilities: 'There are no facilities assigned to you.',
     status: {
       'in-progress': 'Report in progress',
-      'submitted': 'Report submitted',
+      submitted: 'Report submitted',
       'not-started': 'Not started'
     }
   },
@@ -23,7 +23,7 @@ export const content = {
     noFacilities: 'There are no facilities assigned to you.',
     status: {
       'in-progress': 'Report in progress',
-      'submitted': 'Report submitted',
+      submitted: 'Report submitted',
       'not-started': 'Not started'
     }
   }
