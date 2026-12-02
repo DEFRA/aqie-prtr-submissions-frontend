@@ -73,12 +73,10 @@
 {% endblock %}
 
 {% block beforeContent %}
-  {# backLink: { href } acts as browser back with JavaScript and links to href without it; add browserBack: false to always go to href #}
   {% if backLink %}
     {{ govukBackLink({
-      text: t('common.back'),
-      href: backLink.href or serviceUrl,
-      attributes: {} if backLink.browserBack === false else { 'data-module': 'app-back-link' }
+      text: backLink.text or t('common.back'),
+      href: backLink.href
     }) }}
   {% endif %}
   {% if breadcrumbs.length > 1 %}
