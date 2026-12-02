@@ -103,9 +103,9 @@ describe('#catchAll', () => {
 
     expect(mockErrorLogger).not.toHaveBeenCalledWith(mockStack)
     expect(mockToolkitView).toHaveBeenCalledWith(errorPage, {
-      pageTitle: 'Reporting is not open',
+      pageTitle: 'Reporting is not open for this year',
       heading: statusCodes.conflict,
-      message: 'Reporting is not open'
+      message: 'Reporting is not open for this year'
     })
     expect(mockToolkitCode).toHaveBeenCalledWith(statusCodes.conflict)
   })

@@ -2,6 +2,7 @@ import { describe, beforeAll, afterAll, test, expect } from 'vitest'
 import * as cheerio from 'cheerio'
 import { createServer } from '#/server/server.js'
 import { config } from '#/config/config.js'
+import { assignedFacilities } from '#/server/mocks/assigned-facilities.js'
 
 describe('Operator facilities page', () => {
   let server

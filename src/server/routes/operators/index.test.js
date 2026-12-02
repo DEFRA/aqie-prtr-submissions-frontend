@@ -1,17 +1,10 @@
-import { describe, beforeAll, afterAll, test, expect, vi } from 'vitest'
-import * as cheerio from 'cheerio'
+import { describe, beforeAll, afterAll, test, expect } from 'vitest'
 import { createServer } from '#/server/server.js'
-import { config } from '#/config/config.js'
-import { assignedFacilities } from '#/server/mocks/assigned-facilities.js'
-import { getAssignedFacilities } from './service.js'
 
-vi.mock('./service.js', () => ({ getAssignedFacilities: vi.fn() }))
-
-describe('Operator facilities page', () => {
+describe('Operator data collection module', () => {
   let server
 
   beforeAll(async () => {
-    getAssignedFacilities.mockResolvedValue(assignedFacilities)
     server = await createServer()
     await server.initialize()
   })
@@ -20,65 +13,13 @@ describe('Operator facilities page', () => {
     await server.stop({ timeout: 0 })
   })
 
-  test.only('GET /operators/facilities renders the landing page', async () => {
+  test('GET /operators redirects to the landing page', async () => {
     const response = await server.inject({
       method: 'GET',
-      url: '/operators/facilities'
+      url: '/operators'
     })
-    const $ = cheerio.load(response.payload)
 
-    expect(response.statusCode).toBe(200)
-    expect(response.request.response.source.template).toBe(
-      'operators/facilities/index'
-    )
-    expect($('h1').text()).toBe('Facilities you are responsible for')
-    expect($('.govuk-caption-l').text()).toBe('Operator data collection')
-    expect($('title').text()).toContain('Facilities you are responsible for')
-    expect($('title').text()).toContain(config.get('serviceName'))
-  })
-
-  test('GET /operators/facilities lists the facilities with their status', async () => {
-    const response = await server.inject({
-      method: 'GET',
-      url: '/operators/facilities'
-    })
-    const $ = cheerio.load(response.payload)
-    const items = $('[data-testid="facilities-list"] li')
-
-    expect(items).toHaveLength(3)
-    expect(items.first().text()).toContain(
-      'Celsa Manufacturing (UK) Limited, Tremorfa Melt Shop'
-    )
-    expect(items.first().find('a')).toHaveLength(1)
-    expect(items.first().find('a').attr('aria-describedby')).toBe(
-      'facility-1-status'
-    )
-    expect(items.first().find('.govuk-tag--yellow').text().trim()).toBe(
-      'Report in progress'
-    )
-    expect(items.eq(1).find('a')).toHaveLength(0)
-    expect(items.eq(1).find('.govuk-tag--blue').text().trim()).toBe(
-      'Report submitted'
-    )
-    expect(items.eq(2).find('.govuk-tag')).toHaveLength(0)
-    expect(items.eq(2).text()).toContain('Not started')
-  })
-
-  test('GET /operators/facilities shows the two help links in order', async () => {
-    const response = await server.inject({
-      method: 'GET',
-      url: '/operators/facilities'
-    })
-    const $ = cheerio.load(response.payload)
-    const links = $('main p.govuk-body > a.govuk-link')
-      .map((_i, el) => $(el).text())
-      .get()
-
-    expect($('main h2').text()).toBe('Is this list correct?')
-    expect($('main h2').nextAll('p').find('a')).toHaveLength(2)
-    expect(links).toEqual([
-      'Tell us about a missing facility',
-      'Tell us about a facility you are not responsible for'
-    ])
+    expect(response.statusCode).toBe(302)
+    expect(response.headers.location).toBe('/operators/facilities')
   })
 })

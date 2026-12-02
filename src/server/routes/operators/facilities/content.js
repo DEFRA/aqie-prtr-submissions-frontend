@@ -22,8 +22,8 @@ export const content = {
       'Tell us about a facility you are not responsible for',
     noFacilities: 'There are no facilities assigned to you.',
     status: {
-      'report-in-progress': 'Report in progress',
-      'report-submitted': 'Report submitted',
+      'in-progress': 'Report in progress',
+      'submitted': 'Report submitted',
       'not-started': 'Not started'
     }
   }
