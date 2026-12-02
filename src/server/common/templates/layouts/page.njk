@@ -2,6 +2,7 @@
 
 {# Import GOVUK components globally #}
 {% from "govuk/components/breadcrumbs/macro.njk" import govukBreadcrumbs %}
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
 {% from "govuk/components/service-navigation/macro.njk" import govukServiceNavigation %}
 
 {# Import custom components globally #}
@@ -72,6 +73,12 @@
 {% endblock %}
 
 {% block beforeContent %}
+  {% if backLink %}
+    {{ govukBackLink({
+      text: backLink.text or t('common.back'),
+      href: backLink.href
+    }) }}
+  {% endif %}
   {% if breadcrumbs.length > 1 %}
     {{ govukBreadcrumbs({
       items: breadcrumbs
