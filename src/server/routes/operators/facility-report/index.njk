@@ -1,0 +1,37 @@
+{% extends 'layouts/page.njk' %}
+{% from "govuk/components/details/macro.njk" import govukDetails %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">{{ pageTitle }}</h1>
+      <p class="govuk-body">{{ intro }}</p>
+
+      {% for section in sections %}
+        <div class="govuk-summary-card">
+          <div class="govuk-summary-card__title-wrapper">
+            <h2 class="govuk-summary-card__title">{{ section.title }}</h2>
+            <div class="govuk-summary-card__actions">
+              <a class="govuk-link" href="{{ section.addHref }}">{{ section.addText }}<span class="govuk-visually-hidden"> ({{ section.title }})</span></a>
+            </div>
+          </div>
+          <div class="govuk-summary-card__content">
+            <p class="govuk-body">{{ section.emptyText }}</p>
+          </div>
+        </div>
+      {% endfor %}
+
+      {{ govukDetails({
+        summaryText: noDataSummary,
+        text: noDataText
+      }) }}
+
+      {{ govukButton({ text: submitText }) }}
+
+      <p class="govuk-body">
+        <a class="govuk-link govuk-link--no-visited-state" href="{{ saveAndReturnHref }}">{{ saveAndReturnText }}</a>
+      </p>
+    </div>
+  </div>
+{% endblock %}

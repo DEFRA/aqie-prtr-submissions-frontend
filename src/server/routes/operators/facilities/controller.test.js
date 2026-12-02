@@ -43,10 +43,17 @@ describe('facilities controller', () => {
     expect(context.pageTitle).toBe('Facilities you are responsible for --CY')
   })
 
+  const reportHref = '/operators/facility-report?facilityId=1'
+
   test.each([
-    ['report-in-progress', 'Report in progress', 'govuk-tag--yellow', '#'],
+    [
+      'report-in-progress',
+      'Report in progress',
+      'govuk-tag--yellow',
+      reportHref
+    ],
     ['report-submitted', 'Report submitted', 'govuk-tag--blue', null],
-    ['not-started', 'Not started', null, '#']
+    ['not-started', 'Not started', null, reportHref]
   ])(
     'maps status %s to text %s, tag %s and link %s',
     async (status, text, tagClass, href) => {

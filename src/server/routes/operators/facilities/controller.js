@@ -21,7 +21,9 @@ function toViewModel(facility, language) {
 
   return {
     title: { text: facility.name },
-    href: LINKED_STATUSES.has(facility.status) ? '#' : null,
+    href: LINKED_STATUSES.has(facility.status)
+      ? `/operators/facility-report?facilityId=${encodeURIComponent(facility.id)}`
+      : null,
     classes: ITEM_CLASSES,
     status: tagClass ? { tag: { text, classes: tagClass } } : { text }
   }
