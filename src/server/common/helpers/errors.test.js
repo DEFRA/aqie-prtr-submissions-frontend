@@ -98,6 +98,18 @@ describe('#catchAll', () => {
     expect(mockToolkitCode).toHaveBeenCalledWith(statusCodes.badRequest)
   })
 
+  test('Should provide expected "Reporting is not open" page', () => {
+    catchAll(mockRequest(statusCodes.conflict), mockToolkit)
+
+    expect(mockErrorLogger).not.toHaveBeenCalledWith(mockStack)
+    expect(mockToolkitView).toHaveBeenCalledWith(errorPage, {
+      pageTitle: 'Reporting is not open for this year',
+      heading: statusCodes.conflict,
+      message: 'Reporting is not open for this year'
+    })
+    expect(mockToolkitCode).toHaveBeenCalledWith(statusCodes.conflict)
+  })
+
   test('Should provide expected default page', () => {
     catchAll(mockRequest(statusCodes.imATeapot), mockToolkit)
 

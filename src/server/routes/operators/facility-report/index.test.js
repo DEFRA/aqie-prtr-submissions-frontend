@@ -1,11 +1,18 @@
-import { describe, beforeAll, afterAll, test, expect } from 'vitest'
+import { describe, beforeAll, afterAll, test, expect, vi } from 'vitest'
 import * as cheerio from 'cheerio'
 import { createServer } from '#/server/server.js'
+import { api } from '#/server/common/helpers/api-client.js'
+import { assignedFacilities } from '#/server/mocks/assigned-facilities.js'
+
+vi.mock('#/server/common/helpers/api-client.js', () => ({
+  api: { get: vi.fn() }
+}))
 
 describe('Operator facility report page', () => {
   let server
 
   beforeAll(async () => {
+    api.get.mockResolvedValue(assignedFacilities)
     server = await createServer()
     await server.initialize()
   })
@@ -25,7 +32,7 @@ describe('Operator facility report page', () => {
       .join('; ')
 
   test('selecting a facility redirects to the clean URL and renders its report', async () => {
-    const select = await get('/operators/facility-report?facilityId=f-006')
+    const select = await get('/operators/facility-report?facilityId=MOCK-3')
 
     expect(select.statusCode).toBe(302)
     expect(select.headers.location).toBe('/operators/facility-report')
@@ -62,7 +69,7 @@ describe('Operator facility report page', () => {
     const $ = cheerio.load(response.payload)
 
     expect($('[data-testid="facilities-list"] a').first().attr('href')).toBe(
-      '/operators/facility-report?facilityId=f-003'
+      '/operators/facility-report?facilityId=MOCK-1'
     )
   })
 })

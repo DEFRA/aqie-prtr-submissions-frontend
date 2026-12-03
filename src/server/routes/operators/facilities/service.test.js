@@ -1,5 +1,5 @@
 import { describe, test, expect, vi } from 'vitest'
-import { getFacilities, getFacility } from './service.js'
+import { getAssignedFacilities, getFacility } from './service.js'
 import { api } from '#/server/common/helpers/api-client.js'
 
 vi.mock('#/server/common/helpers/api-client.js', () => ({
@@ -7,22 +7,26 @@ vi.mock('#/server/common/helpers/api-client.js', () => ({
 }))
 
 describe('facilities service', () => {
-  test('fetches facilities through the api client', async () => {
-    const facilities = [{ id: '1', name: 'Site', status: 'not-started' }]
-    api.get.mockResolvedValue(facilities)
+  test("asks the backend for the person's facilities", async () => {
+    const assigned = { reportingYear: 2025, facilities: [] }
+    api.get.mockResolvedValue(assigned)
 
-    await expect(getFacilities()).resolves.toBe(facilities)
-    expect(api.get).toHaveBeenCalledWith('/facilities')
+    await expect(getAssignedFacilities({ credential: 'abc' })).resolves.toBe(
+      assigned
+    )
+    expect(api.get).toHaveBeenCalledWith('/assigned-facilities', {
+      credential: 'abc'
+    })
   })
 
   test('finds a single facility by id', async () => {
     const facilities = [
-      { id: 'a', name: 'A', status: 'not-started' },
-      { id: 'b', name: 'B', status: 'not-started' }
+      { nationalId: 'a', facilityName: 'A', status: 'not-started' },
+      { nationalId: 'b', facilityName: 'B', status: 'not-started' }
     ]
-    api.get.mockResolvedValue(facilities)
+    api.get.mockResolvedValue({ reportingYear: 2025, facilities })
 
-    await expect(getFacility('b')).resolves.toBe(facilities[1])
+    await expect(getFacility('b')).resolves.toEqual({ id: 'b', name: 'B' })
     await expect(getFacility('missing')).resolves.toBeUndefined()
   })
 })

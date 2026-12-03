@@ -1,67 +1,78 @@
 import { describe, test, expect, vi, afterEach } from 'vitest'
 import { config } from '#/config/config.js'
-import { api, callApi, ApiError } from './api-client.js'
+import { api, callApi } from './api-client.js'
+
+function stubFetch(response) {
+  const fetchMock = vi.fn().mockResolvedValue(response)
+  vi.stubGlobal('fetch', fetchMock)
+  return fetchMock
+}
 
 describe('api client', () => {
   afterEach(() => {
-    config.set('backendApi.mockEnabled', true)
     vi.unstubAllGlobals()
   })
 
-  test('returns mock data while mocking is enabled', async () => {
-    const facilities = await api.get('/facilities')
-
-    expect(facilities.length).toBeGreaterThan(0)
-    expect(facilities[0]).toHaveProperty('name')
-  })
-
-  test('rejects when no mock exists for the call', async () => {
-    await expect(api.get('/unknown')).rejects.toThrow(ApiError)
-  })
-
-  test('calls the backend when mocking is disabled', async () => {
-    config.set('backendApi.mockEnabled', false)
-    const fetchMock = vi.fn().mockResolvedValue({
+  test('calls the backend with the credential', async () => {
+    const fetchMock = stubFetch({
       ok: true,
       status: 200,
-      json: async () => [{ id: 'x' }]
+      json: async () => ({ reportingYear: 2025, facilities: [] })
     })
-    vi.stubGlobal('fetch', fetchMock)
 
-    const result = await api.get('/facilities')
+    const result = await api.get('/assigned-facilities', { credential: 'abc' })
 
-    expect(result).toEqual([{ id: 'x' }])
+    expect(result).toEqual({ reportingYear: 2025, facilities: [] })
     expect(fetchMock).toHaveBeenCalledWith(
-      `${config.get('backendApi.baseUrl')}/facilities`,
-      expect.objectContaining({ method: 'GET' })
+      `${config.get('backendApi.baseUrl')}/assigned-facilities`,
+      expect.objectContaining({
+        method: 'GET',
+        headers: {
+          'content-type': 'application/json',
+          authorization: 'Bearer abc'
+        }
+      })
     )
   })
 
-  test('throws an ApiError for a non-ok backend response', async () => {
-    config.set('backendApi.mockEnabled', false)
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({ ok: false, status: 500 })
-    )
+  test('sends no Authorization header without a credential', async () => {
+    const fetchMock = stubFetch({
+      ok: true,
+      status: 200,
+      json: async () => ({})
+    })
 
-    await expect(callApi('/facilities')).rejects.toMatchObject({
-      statusCode: 500
+    await api.get('/assigned-facilities')
+
+    const [, options] = fetchMock.mock.calls[0]
+    expect(options.headers.authorization).toBeUndefined()
+  })
+
+  test.each([
+    [401, 401],
+    [404, 404],
+    [409, 409],
+    [503, 500]
+  ])('turns a backend %s into a %s', async (backendStatus, statusCode) => {
+    stubFetch({ ok: false, status: backendStatus })
+
+    await expect(callApi('/assigned-facilities')).rejects.toMatchObject({
+      output: { statusCode }
     })
   })
 
   test('returns null for a 204 response', async () => {
-    config.set('backendApi.mockEnabled', false)
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 204 }))
+    stubFetch({ ok: true, status: 204 })
 
-    await expect(api.get('/facilities')).resolves.toBeNull()
+    await expect(api.get('/assigned-facilities')).resolves.toBeNull()
   })
 
   test('sends a JSON body and custom headers on POST', async () => {
-    config.set('backendApi.mockEnabled', false)
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue({ ok: true, status: 200, json: async () => ({}) })
-    vi.stubGlobal('fetch', fetchMock)
+    const fetchMock = stubFetch({
+      ok: true,
+      status: 200,
+      json: async () => ({})
+    })
 
     await api.post('/facilities', { name: 'Site' }, { headers: { 'x-a': '1' } })
 
