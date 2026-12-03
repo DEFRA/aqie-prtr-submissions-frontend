@@ -10,6 +10,8 @@ function statusCodeMessage(statusCode) {
       return 'Unauthorized'
     case statusCodes.badRequest:
       return 'Bad Request'
+    case statusCodes.conflict:
+      return 'Reporting is not open for this year'
     default:
       return 'Something went wrong'
   }
