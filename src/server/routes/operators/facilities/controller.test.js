@@ -1,19 +1,32 @@
-import { describe, test, expect, vi, beforeEach } from 'vitest'
+import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest'
+import { config } from '#/config/config.js'
 import { facilitiesController } from './controller.js'
-import { getFacilities } from './service.js'
+import { getAssignedFacilities } from './service.js'
 
-vi.mock('./service.js', () => ({ getFacilities: vi.fn() }))
+vi.mock('./service.js', () => ({ getAssignedFacilities: vi.fn() }))
 
 const h = { view: vi.fn((template, context) => ({ template, context })) }
 
+const facility = (facilityName, status) => ({
+  reportId: null,
+  nationalId: 'E1',
+  facilityName,
+  status
+})
+
 const renderWith = async (facilities, request = {}) => {
-  getFacilities.mockResolvedValue(facilities)
+  getAssignedFacilities.mockResolvedValue({ reportingYear: 2025, facilities })
   return facilitiesController.handler(request, h)
 }
 
 describe('facilities controller', () => {
   beforeEach(() => {
     h.view.mockClear()
+    getAssignedFacilities.mockReset()
+  })
+
+  afterEach(() => {
+    config.set('accessStub.credential', '')
   })
 
   test('renders the facilities view with translated page text', async () => {
@@ -43,21 +56,32 @@ describe('facilities controller', () => {
     expect(context.pageTitle).toBe('Facilities you are responsible for --CY')
   })
 
-  const reportHref = '/operators/facility-report?facilityId=1'
+  test('sends the test credential to the backend', async () => {
+    config.set('accessStub.credential', 'stub-several-facilities')
+
+    await renderWith([])
+
+    expect(getAssignedFacilities).toHaveBeenCalledWith({
+      credential: 'stub-several-facilities'
+    })
+  })
+
+  test('sends no credential when none is set', async () => {
+    await renderWith([])
+
+    expect(getAssignedFacilities).toHaveBeenCalledWith({ credential: null })
+  })
+
+  const reportHref = '/operators/facility-report?facilityId=E1'
 
   test.each([
-    [
-      'report-in-progress',
-      'Report in progress',
-      'govuk-tag--yellow',
-      reportHref
-    ],
-    ['report-submitted', 'Report submitted', 'govuk-tag--blue', null],
+    ['in-progress', 'Report in progress', 'govuk-tag--yellow', reportHref],
+    ['submitted', 'Report submitted', 'govuk-tag--blue', null],
     ['not-started', 'Not started', null, reportHref]
   ])(
     'maps status %s to text %s, tag %s and link %s',
     async (status, text, tagClass, href) => {
-      const { context } = await renderWith([{ id: '1', name: 'Site', status }])
+      const { context } = await renderWith([facility('Site', status)])
 
       expect(context.facilities[0]).toEqual({
         title: { text: 'Site' },
@@ -68,28 +92,18 @@ describe('facilities controller', () => {
     }
   )
 
-  test('translates the status text for each facility', async () => {
-    const { context } = await renderWith([
-      { id: '1', name: 'A', status: 'report-in-progress' },
-      { id: '2', name: 'B', status: 'not-started' }
-    ])
+  test.each(['approved', 'rejected', 'published', 'something-new'])(
+    'shows no text and no link for the status %s',
+    async (status) => {
+      const { context } = await renderWith([facility('Site', status)])
 
-    expect(context.facilities.map((facility) => facility.status)).toEqual([
-      { tag: { text: 'Report in progress', classes: 'govuk-tag--yellow' } },
-      { text: 'Not started' }
-    ])
-  })
-
-  test('does not link a status that is not in the linked list', async () => {
-    const { context } = await renderWith([
-      { id: '1', name: 'Site', status: 'some-new-status' }
-    ])
-
-    expect(context.facilities[0].href).toBeNull()
-  })
+      expect(context.facilities[0].href).toBeNull()
+      expect(context.facilities[0].status).toEqual({ text: '' })
+    }
+  )
 
   test('propagates errors from the service', async () => {
-    getFacilities.mockRejectedValue(new Error('backend down'))
+    getAssignedFacilities.mockRejectedValue(new Error('backend down'))
 
     await expect(facilitiesController.handler({}, h)).rejects.toThrow(
       'backend down'

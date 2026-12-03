@@ -1,12 +1,19 @@
-import { describe, beforeAll, afterAll, test, expect } from 'vitest'
+import { describe, beforeAll, afterAll, test, expect, vi } from 'vitest'
 import * as cheerio from 'cheerio'
 import { createServer } from '#/server/server.js'
 import { config } from '#/config/config.js'
+import { getAssignedFacilities } from './service.js'
+import { assignedFacilities } from '#/server/mocks/assigned-facilities.js'
+
+vi.mock('./service.js', () => ({
+  getAssignedFacilities: vi.fn()
+}))
 
 describe('Operator facilities page', () => {
   let server
 
   beforeAll(async () => {
+    getAssignedFacilities.mockResolvedValue(assignedFacilities)
     server = await createServer()
     await server.initialize()
   })
