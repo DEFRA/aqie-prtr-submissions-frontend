@@ -1,5 +1,5 @@
 import { describe, test, expect, vi } from 'vitest'
-import { getFacilities } from './service.js'
+import { getAssignedFacilities } from './service.js'
 import { api } from '#/server/common/helpers/api-client.js'
 
 vi.mock('#/server/common/helpers/api-client.js', () => ({
@@ -7,11 +7,15 @@ vi.mock('#/server/common/helpers/api-client.js', () => ({
 }))
 
 describe('facilities service', () => {
-  test('fetches facilities through the api client', async () => {
-    const facilities = [{ id: '1', name: 'Site', status: 'not-started' }]
-    api.get.mockResolvedValue(facilities)
+  test("asks the backend for the person's facilities", async () => {
+    const assigned = { reportingYear: 2025, facilities: [] }
+    api.get.mockResolvedValue(assigned)
 
-    await expect(getFacilities()).resolves.toBe(facilities)
-    expect(api.get).toHaveBeenCalledWith('/facilities')
+    await expect(getAssignedFacilities({ credential: 'abc' })).resolves.toBe(
+      assigned
+    )
+    expect(api.get).toHaveBeenCalledWith('/assigned-facilities', {
+      credential: 'abc'
+    })
   })
 })

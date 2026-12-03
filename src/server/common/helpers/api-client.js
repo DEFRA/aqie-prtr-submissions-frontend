@@ -1,46 +1,36 @@
+import Boom from '@hapi/boom'
+import { withTraceId } from '@defra/hapi-tracing'
 import { config } from '#/config/config.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
-import { apiMocks } from './api-mocks.js'
-
-export class ApiError extends Error {
-  constructor(message, statusCode) {
-    super(message)
-    this.name = 'ApiError'
-    this.statusCode = statusCode
-  }
-}
-
 /**
- * Single entry point for calls to the submissions backend API.
- * Returns dummy data from api-mocks.js while `backendApi.mockEnabled` is true.
+ * Single entry point for calls to the backend API. It sends the
+ * person's credential and the CDP request ID.
  */
-export async function callApi(path, { method = 'GET', body, headers } = {}) {
-  // remove this mock code when real api is there
-  if (config.get('backendApi.mockEnabled')) {
-    const mock = apiMocks[`${method} ${path}`]
-    if (!mock) {
-      throw new ApiError(
-        `No mock defined for ${method} ${path}`,
-        statusCodes.notImplemented
-      )
-    }
-    return mock(body)
+export async function callApi(
+  path,
+  { method = 'GET', body, headers, credential } = {}
+) {
+  const requestHeaders = { 'content-type': 'application/json', ...headers }
+  if (credential) {
+    requestHeaders.authorization = `Bearer ${credential}`
   }
-
   const response = await fetch(`${config.get('backendApi.baseUrl')}${path}`, {
     method,
-    headers: { 'content-type': 'application/json', ...headers },
+    // Passes on the CDP request ID, so one click can be followed in both services' logs.
+    headers: withTraceId(config.get('tracing.header'), requestHeaders),
     body: body === undefined ? undefined : JSON.stringify(body),
     signal: AbortSignal.timeout(config.get('backendApi.timeout'))
   })
-
   if (!response.ok) {
-    throw new ApiError(
-      `Backend API ${method} ${path} failed with ${response.status}`,
-      response.status
+    const statusCode =
+      response.status < statusCodes.internalServerError
+        ? response.status
+        : statusCodes.internalServerError
+    throw Boom.boomify(
+      new Error(`Backend API ${method} ${path} failed with ${response.status}`),
+      { statusCode }
     )
   }
-
   return response.status === statusCodes.noContent ? null : response.json()
 }
 

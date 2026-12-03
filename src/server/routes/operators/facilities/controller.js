@@ -1,36 +1,42 @@
+import { getCredential } from '#/server/common/helpers/credential.js'
 import { DEFAULT_LANG, translate } from '#/server/common/helpers/i18n.js'
-import { getFacilities } from './service.js'
+import { getAssignedFacilities } from './service.js'
 
 const TEXT = 'operators.facilities'
 
-// Tag colour per status; statuses without an entry render as plain text.
-const TAG_CLASSES = {
-  'report-in-progress': 'govuk-tag--yellow',
-  'report-submitted': 'govuk-tag--blue'
+// The backend's report statuses this page shows: the tag colour (none means
+// plain text) and whether the operator can open the report. Rejected and
+// approved come when review is switched on (D-137). Any other status shows no
+// text and no link.
+const STATUSES = {
+  'not-started': { tagClass: null, isLinked: true },
+  'in-progress': { tagClass: 'govuk-tag--yellow', isLinked: true },
+  submitted: { tagClass: 'govuk-tag--blue', isLinked: false }
 }
-
-// Only these statuses can be opened by the operator; any new status is unlinked by default.
-const LINKED_STATUSES = new Set(['not-started', 'report-in-progress'])
 
 // Items follow the govukTaskList macro params.
 const ITEM_CLASSES = 'govuk-!-padding-top-4 govuk-!-padding-bottom-4'
 
-function toViewModel(facility, language) {
-  const text = translate(language, `${TEXT}.status.${facility.status}`)
-  const tagClass = TAG_CLASSES[facility.status]
+function toViewModel({ facilityName, status }, language) {
+  const shown = STATUSES[status]
+  const text = shown ? translate(language, `${TEXT}.status.${status}`) : ''
 
   return {
-    title: { text: facility.name },
-    href: LINKED_STATUSES.has(facility.status) ? '#' : null,
+    title: { text: facilityName }, // The report page comes next: until then, no link target.
+    href: shown?.isLinked ? '#' : null,
     classes: ITEM_CLASSES,
-    status: tagClass ? { tag: { text, classes: tagClass } } : { text }
+    status: shown?.tagClass
+      ? { tag: { text, classes: shown.tagClass } }
+      : { text }
   }
 }
 
 export const facilitiesController = {
   async handler(request, h) {
     const language = request.app?.language ?? DEFAULT_LANG
-    const facilities = await getFacilities()
+    const { facilities } = await getAssignedFacilities({
+      credential: getCredential()
+    })
 
     return h.view('operators/facilities/index', {
       pageTitle: translate(language, `${TEXT}.title`),

@@ -1,5 +1,5 @@
 import { api } from '#/server/common/helpers/api-client.js'
 
-export function getFacilities() {
-  return api.get('/facilities')
+export function getAssignedFacilities({ credential }) {
+  return api.get('/assigned-facilities', { credential })
 }
