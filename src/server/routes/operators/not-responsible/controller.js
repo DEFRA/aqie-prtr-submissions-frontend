@@ -1,7 +1,7 @@
 import { DEFAULT_LANG, translate } from '#/server/common/helpers/i18n.js'
 
 const TEXT = 'operators.not-responsible'
-const FACILITIES_PATH = '/operators/facilities'
+const FACILITIES_PATH = '/operators/select-facility'
 
 export const notResponsibleController = {
   handler(request, h) {

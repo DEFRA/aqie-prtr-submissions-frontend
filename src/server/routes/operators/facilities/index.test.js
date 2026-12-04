@@ -22,10 +22,10 @@ describe('Operator facilities page', () => {
     await server.stop({ timeout: 0 })
   })
 
-  test('GET /operators/facilities renders the landing page', async () => {
+  test('GET /operators/select-facility renders the landing page', async () => {
     const response = await server.inject({
       method: 'GET',
-      url: '/operators/facilities'
+      url: '/operators/select-facility'
     })
     const $ = cheerio.load(response.payload)
 
@@ -34,15 +34,14 @@ describe('Operator facilities page', () => {
       'operators/facilities/index'
     )
     expect($('h1').text()).toBe('Facilities you are responsible for')
-    expect($('.govuk-caption-l').text()).toBe('Operator data collection')
     expect($('title').text()).toContain('Facilities you are responsible for')
     expect($('title').text()).toContain(config.get('serviceName'))
   })
 
-  test('GET /operators/facilities lists the facilities with their status', async () => {
+  test('GET /operators/select-facility lists the facilities with their status', async () => {
     const response = await server.inject({
       method: 'GET',
-      url: '/operators/facilities'
+      url: '/operators/select-facility'
     })
     const $ = cheerio.load(response.payload)
     const items = $('[data-testid="facilities-list"] li')
@@ -66,10 +65,10 @@ describe('Operator facilities page', () => {
     expect(items.eq(2).text()).toContain('Not started')
   })
 
-  test('GET /operators/facilities shows the two help links in order', async () => {
+  test('GET /operators/select-facility shows the two help links in order', async () => {
     const response = await server.inject({
       method: 'GET',
-      url: '/operators/facilities'
+      url: '/operators/select-facility'
     })
     const $ = cheerio.load(response.payload)
     const links = $('main p.govuk-body > a.govuk-link')

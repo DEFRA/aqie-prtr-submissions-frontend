@@ -8,12 +8,15 @@ import { buildRedisClient } from './redis-client.js'
 vi.mock('ioredis', () => ({
   ...vi.importActual('ioredis'),
   Cluster: vi.fn(function () {
-    return { on: () => ({}) }
+    return { on: vi.fn() }
   }),
   Redis: vi.fn(function () {
-    return { on: () => ({}) }
+    return { on: vi.fn() }
   })
 }))
+
+const mockLogger = { info: vi.fn(), error: vi.fn() }
+vi.mock('./logging/logger.js', () => ({ createLogger: () => mockLogger }))
 
 describe('#buildRedisClient', () => {
   describe('When Redis Single InstanceCache is requested', () => {
@@ -59,6 +62,32 @@ describe('#buildRedisClient', () => {
           slotsRefreshTimeout: 10000
         }
       )
+    })
+
+    test('logs connect and error events', () => {
+      const client = buildRedisClient(config.get('redis'))
+      const handler = (evt) => client.on.mock.calls.find(([e]) => e === evt)[1]
+
+      handler('connect')()
+      handler('error')(new Error('boom'))
+
+      expect(mockLogger.info).toHaveBeenCalledWith('Connected to Redis server')
+      expect(mockLogger.error).toHaveBeenCalledWith(
+        'Redis connection error Error: boom'
+      )
+    })
+
+    test('cluster dnsLookup returns the address unchanged', () => {
+      buildRedisClient({
+        ...config.get('redis'),
+        useSingleInstanceCache: false
+      })
+      const { dnsLookup } = Cluster.mock.calls.at(-1)[1]
+      const callback = vi.fn()
+
+      dnsLookup('10.0.0.1', callback)
+
+      expect(callback).toHaveBeenCalledWith(null, '10.0.0.1')
     })
   })
 })
