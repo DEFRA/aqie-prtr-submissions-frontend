@@ -1,5 +1,6 @@
 import { modules } from '#/config/modules.js'
 import { facilitiesController } from './facilities/controller.js'
+import { facilityReportController } from './facility-report/controller.js'
 import { missingFacilityController } from './missing-facility/controller.js'
 import { notResponsibleController } from './not-responsible/controller.js'
 
@@ -19,6 +20,11 @@ export const operators = {
           method: 'GET',
           path: `/${prefix}/select-facility`,
           ...facilitiesController
+        },
+        {
+          method: 'GET',
+          path: `/${prefix}/facility-report`,
+          ...facilityReportController
         },
         {
           method: 'GET',
