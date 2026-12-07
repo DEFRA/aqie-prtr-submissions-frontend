@@ -3,9 +3,9 @@ import { DEFAULT_LANG, translate } from '#/server/common/helpers/i18n.js'
 import { getFacility } from '../facilities/service.js'
 
 const TEXT = 'operators.facility-report'
-const FACILITIES_PATH = '/operators/facilities'
-const REPORT_PATH = '/operators/facility-report'
-const SESSION_KEY = 'selectedFacilityId'
+export const FACILITIES_PATH = '/operators/facilities'
+export const REPORT_PATH = '/operators/facility-report'
+export const SESSION_KEY = 'selectedFacilityId'
 const REPORTING_YEAR = 2026
 const SECTION_KEYS = [
   'pollutantReleases',
@@ -51,7 +51,8 @@ export const facilityReportController = {
       noDataText: text('noDataText'),
       submitText: text('submit'),
       saveAndReturnText: text('saveAndReturn'),
-      saveAndReturnHref: FACILITIES_PATH
+      saveAndReturnHref: FACILITIES_PATH,
+      submitHref: `${REPORT_PATH}/submit`
     })
   }
 }

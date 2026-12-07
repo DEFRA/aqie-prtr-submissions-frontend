@@ -22,7 +22,12 @@ export const content = {
     noDataText:
       'Contact your regulator if the facility has not released or transferred any listed pollutants or made waste transfers.',
     submit: 'Submit',
-    saveAndReturn: 'Save and come back later'
+    saveAndReturn: 'Save and come back later',
+    cannotSubmit: {
+      title: 'You cannot submit this report yet',
+      body: 'You must add data for at least one of the reporting categories: pollutant releases, pollutant transfers, or waste transfers.',
+      returnLink: 'Return to report summary'
+    }
   },
   cy: {
     title: '{name} report for {year} --CY',
@@ -47,6 +52,11 @@ export const content = {
     noDataText:
       'Contact your regulator if the facility has not released or transferred any listed pollutants or made waste transfers. --CY',
     submit: 'Submit --CY',
-    saveAndReturn: 'Save and come back later --CY'
+    saveAndReturn: 'Save and come back later --CY',
+    cannotSubmit: {
+      title: 'You cannot submit this report yet --CY',
+      body: 'You must add data for at least one of the reporting categories: pollutant releases, pollutant transfers, or waste transfers. --CY',
+      returnLink: 'Return to report summary --CY'
+    }
   }
 }
