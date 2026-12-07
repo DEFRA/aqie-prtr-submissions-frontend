@@ -19,7 +19,7 @@ export const operators = {
         },
         {
           method: 'GET',
-          path: `/${prefix}/facilities`,
+          path: `/${prefix}/select-facility`,
           ...facilitiesController
         },
         {

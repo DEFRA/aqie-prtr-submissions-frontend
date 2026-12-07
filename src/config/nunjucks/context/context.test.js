@@ -64,6 +64,7 @@ describe('context and cache', () => {
           serviceName: 'aqie-prtr-submissions-frontend',
           serviceUrl: '/'
         })
+        expect(contextResult.t('missing.key')).toBe('missing.key')
       })
 
       describe('With valid asset path', () => {

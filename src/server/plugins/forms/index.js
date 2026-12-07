@@ -11,7 +11,7 @@ import {
 } from './services.js'
 
 export const FORMS_PREFIX = '/operators/facility-report'
-const FACILITIES_PATH = '/operators/facilities'
+const FACILITIES_PATH = '/operators/select-facility'
 
 // The forms engine has its own `t`, so ours must not replace it.
 const viewContext = ({ t, ...rest } = {}) => rest

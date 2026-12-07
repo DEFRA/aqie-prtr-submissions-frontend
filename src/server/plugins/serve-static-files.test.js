@@ -1,4 +1,5 @@
 import { startServer } from '#/server/common/helpers/start-server.js'
+import { config } from '#/config/config.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 
 describe('#serveStaticFiles', () => {
@@ -6,11 +7,14 @@ describe('#serveStaticFiles', () => {
 
   describe('When secure context is disabled', () => {
     beforeEach(async () => {
+      // Port 0 picks a free port, so the test works while the dev server is running on 3000
+      config.set('port', 0)
       server = await startServer()
     })
 
     afterEach(async () => {
-      await server.stop({ timeout: 0 })
+      await server?.stop({ timeout: 0 })
+      config.set('port', config.default('port'))
     })
 
     test('Should serve favicon as expected', async () => {

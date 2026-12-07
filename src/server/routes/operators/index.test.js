@@ -20,6 +20,6 @@ describe('Operator data collection module', () => {
     })
 
     expect(response.statusCode).toBe(302)
-    expect(response.headers.location).toBe('/operators/facilities')
+    expect(response.headers.location).toBe('/operators/select-facility')
   })
 })

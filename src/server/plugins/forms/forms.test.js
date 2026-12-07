@@ -57,7 +57,7 @@ describe('pollutant release form journey', () => {
     const response = await send('GET', `${BASE}/new`)
 
     expect(response.statusCode).toBe(302)
-    expect(response.headers.location).toBe('/operators/facilities')
+    expect(response.headers.location).toBe('/operators/select-facility')
   })
 
   test('the Add link on the report page starts the form', async () => {

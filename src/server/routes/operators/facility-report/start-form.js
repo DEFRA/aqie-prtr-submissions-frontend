@@ -7,7 +7,7 @@ export function startFormController(slug) {
   return {
     async handler(request, h) {
       if (!request.yar.get(SESSION_KEY)) {
-        return h.redirect('/operators/facilities')
+        return h.redirect('/operators/select-facility')
       }
 
       const { cacheService } = request.server.plugins['forms-engine-plugin']

@@ -11,7 +11,7 @@ describe('not responsible controller', () => {
     expect(context).toEqual({
       pageTitle:
         'Contact your regulator about facilities you are not responsible for',
-      backLink: { href: '/operators/facilities' },
+      backLink: { href: '/operators/select-facility' },
       intro:
         'Tell your regulator you are not responsible for reporting data for the facilities you selected.',
       knowResponsible:
@@ -22,7 +22,7 @@ describe('not responsible controller', () => {
       nextDefra:
         'Defra will then remove the facilities from your list and email you to confirm this has been done.',
       returnLink: 'Return to facilities',
-      facilitiesPath: '/operators/facilities'
+      facilitiesPath: '/operators/select-facility'
     })
   })
 
