@@ -1,3 +1,4 @@
+import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { DEFAULT_LANG, translate } from '#/server/common/helpers/i18n.js'
 import { getFacility } from '../facilities/service.js'
 import { FACILITIES_PATH, REPORT_PATH, SESSION_KEY } from './controller.js'
@@ -14,7 +15,7 @@ export const submitReportController = {
 
     // Submitting a report with data comes later: until then, back to the report.
     const next = (await hasReportData()) ? REPORT_PATH : CANNOT_SUBMIT_PATH
-    return h.redirect(next).code(303)
+    return h.redirect(next).code(statusCodes.seeOther)
   }
 }
 
