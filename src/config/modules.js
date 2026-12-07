@@ -2,7 +2,7 @@
 export const modules = {
   operators: {
     languages: ['en-GB', 'cy'],
-    startPath: '/operators/facilities'
+    startPath: '/operators/select-facility'
   },
   'national-regulators': {
     languages: ['en-GB'],
