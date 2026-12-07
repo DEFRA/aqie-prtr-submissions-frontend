@@ -1,0 +1,20 @@
+{
+  "title": "",
+  "path": "/what-type-of-release-was-it",
+  "components": [
+    {
+      "type": "RadiosField",
+      "title": "What type of release was it?",
+      "name": "oRoqFv",
+      "shortDescription": "Type of release",
+      "hint": "",
+      "list": "75826130-433a-424e-ab5f-e77f17831e17",
+      "errorDescription": "the type of release",
+      "options": { "required": true },
+      "schema": {},
+      "id": "9999aa84-e557-42cb-9a11-be4929f6ef2e"
+    }
+  ],
+  "next": [],
+  "id": "91780200-16c0-4cb5-a0d0-04f8d8146e52"
+}

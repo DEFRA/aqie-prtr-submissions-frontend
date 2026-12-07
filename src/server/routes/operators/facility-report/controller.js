@@ -5,13 +5,17 @@ import { getFacility } from '../facilities/service.js'
 const TEXT = 'operators.facility-report'
 const FACILITIES_PATH = '/operators/facilities'
 const REPORT_PATH = '/operators/facility-report'
-const SESSION_KEY = 'selectedFacilityId'
+export const SESSION_KEY = 'selectedFacilityId'
 const REPORTING_YEAR = 2026
 const SECTION_KEYS = [
   'pollutantReleases',
   'pollutantTransfers',
   'wasteTransfers'
 ]
+// Sections without a form yet keep a placeholder link.
+const ADD_HREFS = {
+  pollutantReleases: `${REPORT_PATH}/pollutant-release/new`
+}
 
 // ?facilityId=... stores the chosen facility in the session and redirects to the clean URL.
 export const facilityReportController = {
@@ -45,7 +49,7 @@ export const facilityReportController = {
         title: text(`sections.${key}.title`),
         emptyText: text(`sections.${key}.empty`),
         addText: text('add'),
-        addHref: '#'
+        addHref: ADD_HREFS[key] ?? '#'
       })),
       noDataSummary: text('noDataSummary'),
       noDataText: text('noDataText'),

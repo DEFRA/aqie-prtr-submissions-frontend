@@ -1,0 +1,36 @@
+{
+  "title": "{{ KvHONC }} released to {{ oRoqFv | remove: 'Release to ' | downcase }}",
+  "path": "/carbon-dioxide-co2-released-to-air",
+  "components": [
+    {
+      "type": "NumberField",
+      "title": "What was the total amount released?",
+      "name": "WReiuv",
+      "shortDescription": "Amount released",
+      "hint": "",
+      "errorDescription": "the total amount released",
+      "options": {
+        "required": true,
+        "classes": "govuk-input--width-10",
+        "prefix": "",
+        "suffix": "kg"
+      },
+      "schema": {},
+      "id": "4fa61f6d-b680-4103-8997-60ce5d5ec3c7"
+    },
+    {
+      "type": "RadiosField",
+      "title": "Was any of the total amount released accidentally?",
+      "name": "jANjxX",
+      "shortDescription": "Was any of the amount released accidentally?",
+      "hint": "",
+      "list": "dba7335f-e926-439c-b365-3ebf56d16d75",
+      "errorDescription": "whether any of the total was released accidentally",
+      "options": { "required": true },
+      "schema": {},
+      "id": "c0b67c9f-4d19-4368-81fd-763ce9c130ed"
+    }
+  ],
+  "next": [],
+  "id": "f0591552-d5f7-4c5b-a572-03f5f21d8add"
+}

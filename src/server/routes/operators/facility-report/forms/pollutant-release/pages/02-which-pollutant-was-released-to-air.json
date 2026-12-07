@@ -1,0 +1,20 @@
+{
+  "title": "",
+  "path": "/which-pollutant-was-released-to-air",
+  "components": [
+    {
+      "type": "AutocompleteField",
+      "title": "Which pollutant was released to {{ oRoqFv | remove: 'Release to ' | downcase }}?",
+      "name": "KvHONC",
+      "shortDescription": "Name of pollutant",
+      "hint": "Report one pollutant at a time. Start typing the name of a pollutant, then select it from the list",
+      "list": "a4b2ee34-fb84-4bb3-ac02-3fe8d8b88844",
+      "errorDescription": "a pollutant",
+      "options": { "required": true },
+      "schema": {},
+      "id": "cd7caa1c-8407-4a59-8d46-2d1f41f6ae81"
+    }
+  ],
+  "next": [],
+  "id": "091a452d-12cd-44a1-8513-354e6c973719"
+}

@@ -1,0 +1,21 @@
+{
+  "pages": {
+    "f0591552-d5f7-4c5b-a572-03f5f21d8add": {
+      "title": "{{ KvHONC }} released to {{ oRoqFv | remove: 'Release to ' | downcase }} --CY"
+    }
+  },
+  "components": {
+    "4fa61f6d-b680-4103-8997-60ce5d5ec3c7": {
+      "title": "What was the total amount released? --CY",
+      "shortDescription": "Amount released --CY"
+    },
+    "c0b67c9f-4d19-4368-81fd-763ce9c130ed": {
+      "title": "Was any of the total amount released accidentally? --CY",
+      "shortDescription": "Was any of the amount released accidentally? --CY"
+    }
+  },
+  "listItems": {
+    "fac2b756-038b-47df-b50e-ad1c5efbba25": { "text": "Yes --CY" },
+    "e484fa22-654b-48ec-80bd-d23e21f6398c": { "text": "No --CY" }
+  }
+}

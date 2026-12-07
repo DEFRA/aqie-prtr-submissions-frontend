@@ -69,7 +69,8 @@
 {% endblock %}
 
 {% block pageTitle %}
-  {{ pageTitle }} | {{ serviceName }}
+  {# evaluate only exists on form pages, where titles can hold answers #}
+  {{ evaluate(pageTitle) if evaluate else pageTitle }} | {{ serviceName }}
 {% endblock %}
 
 {% block beforeContent %}

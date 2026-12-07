@@ -57,6 +57,12 @@ export const config = convict({
     default: '/public',
     env: 'ASSET_PATH'
   },
+  appBaseUrl: {
+    doc: 'Public base URL of this service, used by the forms engine for links in form content',
+    format: String,
+    default: 'http://localhost:3000',
+    env: 'APP_BASE_URL'
+  },
   isProduction: {
     doc: 'If this application running in the production environment',
     format: Boolean,

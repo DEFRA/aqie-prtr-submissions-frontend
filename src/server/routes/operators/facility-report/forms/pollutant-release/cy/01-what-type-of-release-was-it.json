@@ -1,0 +1,13 @@
+{
+  "components": {
+    "9999aa84-e557-42cb-9a11-be4929f6ef2e": {
+      "title": "What type of release was it? --CY",
+      "shortDescription": "Type of release --CY"
+    }
+  },
+  "listItems": {
+    "9ddde4db-bb74-4cb4-b427-ab6d17d7ec0f": { "text": "Release to air --CY" },
+    "ae40209a-6711-4a13-93a3-f58d3da3e12a": { "text": "Release to water --CY" },
+    "529be5ed-754c-45e6-840e-b6f747db22b3": { "text": "Release to land --CY" }
+  }
+}
