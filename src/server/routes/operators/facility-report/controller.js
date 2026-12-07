@@ -3,7 +3,7 @@ import { DEFAULT_LANG, translate } from '#/server/common/helpers/i18n.js'
 import { getFacility } from '../facilities/service.js'
 
 const TEXT = 'operators.facility-report'
-export const FACILITIES_PATH = '/operators/facilities'
+export const FACILITIES_PATH = '/operators/select-facility'
 export const REPORT_PATH = '/operators/facility-report'
 export const SESSION_KEY = 'selectedFacilityId'
 const REPORTING_YEAR = 2026

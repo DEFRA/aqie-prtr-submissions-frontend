@@ -42,7 +42,9 @@ describe('Operator facility report page', () => {
 
     expect(response.statusCode).toBe(200)
     expect($('h1').text()).toBe('Celsa Swansea Scrap Yard report for 2026')
-    expect($('.govuk-back-link').attr('href')).toBe('/operators/facilities')
+    expect($('.govuk-back-link').attr('href')).toBe(
+      '/operators/select-facility'
+    )
     expect($('.govuk-summary-card__title')).toHaveLength(3)
     expect($('.govuk-summary-card__actions a')).toHaveLength(3)
     expect($('.govuk-details__summary-text').text().trim()).toBe(
@@ -61,11 +63,11 @@ describe('Operator facility report page', () => {
     const response = await get('/operators/facility-report')
 
     expect(response.statusCode).toBe(302)
-    expect(response.headers.location).toBe('/operators/facilities')
+    expect(response.headers.location).toBe('/operators/select-facility')
   })
 
   test('the facilities list links to the report page for the facility', async () => {
-    const response = await get('/operators/facilities')
+    const response = await get('/operators/select-facility')
     const $ = cheerio.load(response.payload)
 
     expect($('[data-testid="facilities-list"] a').first().attr('href')).toBe(
@@ -136,7 +138,7 @@ describe('Operator facility report page', () => {
 
     test('both routes go back to the facilities list when no facility is selected', async () => {
       const page = await get('/operators/facility-report/cannot-submit')
-      const home = await get('/operators/facilities')
+      const home = await get('/operators/select-facility')
       const crumb = cookieFrom(home).match(/crumb=([^;]+)/)?.[1]
       const submit = await server.inject({
         method: 'POST',
@@ -145,8 +147,8 @@ describe('Operator facility report page', () => {
         headers: { cookie: cookieFrom(home) }
       })
 
-      expect(page.headers.location).toBe('/operators/facilities')
-      expect(submit.headers.location).toBe('/operators/facilities')
+      expect(page.headers.location).toBe('/operators/select-facility')
+      expect(submit.headers.location).toBe('/operators/select-facility')
     })
   })
 })

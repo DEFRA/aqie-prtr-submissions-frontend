@@ -59,7 +59,7 @@ describe('facility report controller', () => {
     expect(template).toBe('operators/facility-report/index')
     expect(context).toMatchObject({
       pageTitle: 'Celsa Swansea report for 2026',
-      backLink: { href: '/operators/facilities' },
+      backLink: { href: '/operators/select-facility' },
       noDataSummary: 'No data to report',
       submitText: 'Submit',
       saveAndReturnText: 'Save and come back later'
@@ -90,7 +90,7 @@ describe('facility report controller', () => {
     const result = await facilityReportController.handler(makeRequest(), h)
 
     expect(getFacility).not.toHaveBeenCalled()
-    expect(result).toEqual({ redirectedTo: '/operators/facilities' })
+    expect(result).toEqual({ redirectedTo: '/operators/select-facility' })
   })
 
   test('redirects to the facilities list when the stored facility no longer exists', async () => {
@@ -101,6 +101,6 @@ describe('facility report controller', () => {
       h
     )
 
-    expect(result).toEqual({ redirectedTo: '/operators/facilities' })
+    expect(result).toEqual({ redirectedTo: '/operators/select-facility' })
   })
 })
