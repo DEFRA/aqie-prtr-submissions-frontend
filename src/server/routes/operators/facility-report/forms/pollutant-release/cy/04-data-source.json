@@ -1,0 +1,13 @@
+{
+  "components": {
+    "33f40b24-4779-487a-86a9-6a5e6418e715": {
+      "title": "How did you get the data for {{ KvHONC | slice: 0, 1 | downcase }}{{ KvHONC | slice: 1, 200 }} releases to [[releaseType]]? --CY",
+      "shortDescription": "How did you get the data? --CY"
+    }
+  },
+  "listItems": {
+    "6609acd7-7f8d-462d-a9d6-c7f9d22f810d": { "text": "Measured --CY" },
+    "f06d1c4a-f54b-4085-8270-4c383e0cd2b5": { "text": "Calculated --CY" },
+    "071821c9-edfa-4109-a31c-58214fab3674": { "text": "Estimated --CY" }
+  }
+}

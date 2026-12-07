@@ -1,0 +1,23 @@
+{
+  "name": "LyAXBn",
+  "title": "List for question rhYwvG",
+  "type": "string",
+  "items": [
+    {
+      "id": "6609acd7-7f8d-462d-a9d6-c7f9d22f810d",
+      "text": "Measured",
+      "value": "Measured"
+    },
+    {
+      "id": "f06d1c4a-f54b-4085-8270-4c383e0cd2b5",
+      "text": "Calculated",
+      "value": "Calculated"
+    },
+    {
+      "id": "071821c9-edfa-4109-a31c-58214fab3674",
+      "text": "Estimated",
+      "value": "Estimated"
+    }
+  ],
+  "id": "a50353da-1688-4ec3-a1e7-6937692cd236"
+}

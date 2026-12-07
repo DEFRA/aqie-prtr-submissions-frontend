@@ -22,7 +22,17 @@ export const content = {
     noDataText:
       'Contact your regulator if the facility has not released or transferred any listed pollutants or made waste transfers.',
     submit: 'Submit',
-    saveAndReturn: 'Save and come back later'
+    saveAndReturn: 'Save and come back later',
+    selectReleaseType: {
+      title: 'What type of release was it?',
+      options: {
+        air: 'Release to air',
+        water: 'Release to water',
+        land: 'Release to land'
+      },
+      error: 'Select the type of release',
+      continue: 'Continue'
+    }
   },
   cy: {
     title: '{name} report for {year} --CY',
@@ -47,6 +57,16 @@ export const content = {
     noDataText:
       'Contact your regulator if the facility has not released or transferred any listed pollutants or made waste transfers. --CY',
     submit: 'Submit --CY',
-    saveAndReturn: 'Save and come back later --CY'
+    saveAndReturn: 'Save and come back later --CY',
+    selectReleaseType: {
+      title: 'What type of release was it? --CY',
+      options: {
+        air: 'Release to air --CY',
+        water: 'Release to water --CY',
+        land: 'Release to land --CY'
+      },
+      error: 'Select the type of release --CY',
+      continue: 'Continue --CY'
+    }
   }
 }

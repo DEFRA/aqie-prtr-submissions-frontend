@@ -1,7 +1,10 @@
 import { modules } from '#/config/modules.js'
 import { facilitiesController } from './facilities/controller.js'
 import { facilityReportController } from './facility-report/controller.js'
-import { startFormController } from './facility-report/start-form.js'
+import {
+  selectReleaseTypeController,
+  submitReleaseTypeController
+} from './facility-report/select-release-type.js'
 import { missingFacilityController } from './missing-facility/controller.js'
 import { notResponsibleController } from './not-responsible/controller.js'
 
@@ -29,8 +32,13 @@ export const operators = {
         },
         {
           method: 'GET',
-          path: `/${prefix}/facility-report/pollutant-release/new`,
-          ...startFormController('pollutant-release')
+          path: `/${prefix}/facility-report/pollutant-release/select-type`,
+          ...selectReleaseTypeController
+        },
+        {
+          method: 'POST',
+          path: `/${prefix}/facility-report/pollutant-release/select-type`,
+          ...submitReleaseTypeController
         },
         {
           method: 'GET',

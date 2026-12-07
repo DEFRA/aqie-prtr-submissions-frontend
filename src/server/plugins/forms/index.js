@@ -4,13 +4,14 @@ import { config } from '#/config/config.js'
 import { context } from '#/config/nunjucks/context/context.js'
 import { DEFAULT_LANG } from '#/server/common/helpers/i18n.js'
 import { SESSION_KEY } from '#/server/routes/operators/facility-report/controller.js'
+import { DraftCacheService } from './draft-cache-service.js'
+import { REPORT_PATH, journeyPath, journeys } from './journeys.js'
 import {
   createFormsService,
   formSubmissionService,
   outputService
 } from './services.js'
 
-export const FORMS_PREFIX = '/operators/facility-report'
 const FACILITIES_PATH = '/operators/select-facility'
 
 // The forms engine has its own `t`, so ours must not replace it.
@@ -23,18 +24,24 @@ function onRequest(request, h) {
     return h.redirect(FACILITIES_PATH)
   }
   if (request.params.path === 'status') {
-    return h.redirect(FORMS_PREFIX)
+    return h.redirect(REPORT_PATH)
   }
   return h.continue
 }
 
-export function createForms() {
+// One registration of the forms engine for each journey, each under its own
+// URL prefix. They share one cache, which saves every page to the backend.
+export function createForms(server) {
   const root = config.get('root')
+  const cache = new DraftCacheService({
+    server,
+    cacheName: config.get('session.cache.name')
+  })
 
-  return {
+  return journeys.map((journey) => ({
     plugin: formsEngine,
     options: {
-      cache: config.get('session.cache.name'),
+      cache,
       baseUrl: config.get('appBaseUrl'),
       nunjucks: {
         baseLayoutPath: 'layouts/page.njk',
@@ -48,11 +55,11 @@ export function createForms() {
       getLanguage: (request) => request.app?.language ?? DEFAULT_LANG,
       onRequest,
       services: {
-        formsService: createFormsService(),
+        formsService: createFormsService(journey),
         formSubmissionService,
         outputService
       }
     },
-    routes: { prefix: FORMS_PREFIX }
-  }
+    routes: { prefix: journeyPath(journey) }
+  }))
 }

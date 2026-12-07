@@ -26,39 +26,32 @@ const metadata = {
 
 const FORMS_DIR = 'src/server/routes/operators/facility-report/forms'
 
-export const forms = [
-  {
-    id: '3c1b5e0e-6a53-4f0a-9d6c-4f2a7a1b8c01',
-    slug: 'pollutant-release',
-    title: 'Add a pollutant release',
-    folder: 'pollutant-release'
-  }
-]
-
 // Forms load on first use, not at startup, so the frontend can start while the
 // backend (which supplies some lists) is down. A failed load is retried.
-export function createFormsService() {
-  const formsDir = path.resolve(config.get('root'), FORMS_DIR)
+export function createFormsService({ name, forms }) {
+  const dir = path.resolve(config.get('root'), FORMS_DIR, name)
   const definitions = new Map()
-  const find = (match) => forms.find(match)
 
-  const toMetadata = ({ folder, ...form }) => ({ ...metadata, ...form })
-  const getMetadata = async (match, label) => {
-    const form = find(match)
+  const find = (match, label) => {
+    const form = forms.find(match)
     if (!form) {
       throw Boom.notFound(`Form '${label}' not found`)
     }
-    return toMetadata(form)
+    return form
   }
+  const toMetadata = ({ variables, ...form }) => ({ ...metadata, ...form })
 
   return {
-    getFormMetadata: (slug) => getMetadata((f) => f.slug === slug, slug),
-    getFormMetadataById: (id) => getMetadata((f) => f.id === id, id),
+    getFormMetadata: async (slug) =>
+      toMetadata(find((form) => form.slug === slug, slug)),
+    getFormMetadataById: async (id) =>
+      toMetadata(find((form) => form.id === id, id)),
     getFormDefinition: (id) => {
       if (!definitions.has(id)) {
-        const { folder } = find((f) => f.id === id)
-        const definition = loadFormDefinition(path.join(formsDir, folder), {
-          getListItems
+        const { variables } = find((form) => form.id === id, id)
+        const definition = loadFormDefinition(dir, {
+          getListItems,
+          variables
         }).catch((error) => {
           definitions.delete(id)
           throw error

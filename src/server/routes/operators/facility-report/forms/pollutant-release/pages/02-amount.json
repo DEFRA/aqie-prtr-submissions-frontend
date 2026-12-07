@@ -1,6 +1,6 @@
 {
-  "title": "{{ KvHONC }} released to {{ oRoqFv | remove: 'Release to ' | downcase }}",
-  "path": "/carbon-dioxide-co2-released-to-air",
+  "title": "{{ KvHONC }} released to [[releaseType]]",
+  "path": "/amount",
   "components": [
     {
       "type": "NumberField",

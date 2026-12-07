@@ -7,8 +7,9 @@ const mocks = { '/pollutants': pollutants }
 // Items for a form list, from the backend path named in the list's "source".
 // To go live, delete the mock import, the mocks map and the first branch.
 export async function getListItems(source) {
+  const [path] = source.split('?')
   const { items } = config.get('backendApi.mockEnabled')
-    ? mocks[source]
+    ? mocks[path]
     : await api.get(source)
 
   return items

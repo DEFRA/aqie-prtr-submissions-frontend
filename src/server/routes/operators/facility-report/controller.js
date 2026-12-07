@@ -1,10 +1,14 @@
 import Boom from '@hapi/boom'
 import { DEFAULT_LANG, translate } from '#/server/common/helpers/i18n.js'
+import {
+  REPORT_PATH,
+  journeyPath,
+  findJourney
+} from '#/server/plugins/forms/journeys.js'
 import { getFacility } from '../facilities/service.js'
 
 const TEXT = 'operators.facility-report'
 const FACILITIES_PATH = '/operators/select-facility'
-const REPORT_PATH = '/operators/facility-report'
 export const SESSION_KEY = 'selectedFacilityId'
 const REPORTING_YEAR = 2026
 const SECTION_KEYS = [
@@ -14,7 +18,7 @@ const SECTION_KEYS = [
 ]
 // Sections without a form yet keep a placeholder link.
 const ADD_HREFS = {
-  pollutantReleases: `${REPORT_PATH}/pollutant-release/new`
+  pollutantReleases: `${journeyPath(findJourney('pollutant-release'))}/select-type`
 }
 
 // ?facilityId=... stores the chosen facility in the session and redirects to the clean URL.

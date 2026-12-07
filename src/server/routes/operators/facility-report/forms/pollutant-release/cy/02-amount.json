@@ -1,7 +1,7 @@
 {
   "pages": {
     "f0591552-d5f7-4c5b-a572-03f5f21d8add": {
-      "title": "{{ KvHONC }} released to {{ oRoqFv | remove: 'Release to ' | downcase }} --CY"
+      "title": "{{ KvHONC }} released to [[releaseType]] --CY"
     }
   },
   "components": {

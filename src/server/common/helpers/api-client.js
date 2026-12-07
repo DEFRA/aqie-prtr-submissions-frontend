@@ -37,5 +37,7 @@ export async function callApi(
 export const api = {
   get: (path, options) => callApi(path, { ...options, method: 'GET' }),
   post: (path, body, options) =>
-    callApi(path, { ...options, method: 'POST', body })
+    callApi(path, { ...options, method: 'POST', body }),
+  put: (path, body, options) =>
+    callApi(path, { ...options, method: 'PUT', body })
 }

@@ -1,10 +1,10 @@
 {
   "title": "",
-  "path": "/which-pollutant-was-released-to-air",
+  "path": "/select-pollutant",
   "components": [
     {
       "type": "AutocompleteField",
-      "title": "Which pollutant was released to {{ oRoqFv | remove: 'Release to ' | downcase }}?",
+      "title": "Which pollutant was released to [[releaseType]]?",
       "name": "KvHONC",
       "shortDescription": "Name of pollutant",
       "hint": "Report one pollutant at a time. Start typing the name of a pollutant, then select it from the list",

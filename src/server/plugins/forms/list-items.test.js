@@ -20,13 +20,19 @@ describe('getListItems', () => {
     expect(api.get).not.toHaveBeenCalled()
   })
 
+  test('ignores the query when finding the dummy items', async () => {
+    await expect(getListItems('/pollutants?releaseType=air')).resolves.toBe(
+      pollutants.items
+    )
+  })
+
   test('asks the backend when mocking is off', async () => {
     config.set('backendApi.mockEnabled', false)
     api.get.mockResolvedValue({ items: [{ id: 'a', text: 'A', value: 'A' }] })
 
-    await expect(getListItems('/pollutants')).resolves.toEqual([
+    await expect(getListItems('/pollutants?releaseType=air')).resolves.toEqual([
       { id: 'a', text: 'A', value: 'A' }
     ])
-    expect(api.get).toHaveBeenCalledWith('/pollutants')
+    expect(api.get).toHaveBeenCalledWith('/pollutants?releaseType=air')
   })
 })

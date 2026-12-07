@@ -1,23 +1,38 @@
-import { describe, beforeAll, afterAll, test, expect, vi } from 'vitest'
+import {
+  describe,
+  beforeAll,
+  afterAll,
+  beforeEach,
+  test,
+  expect,
+  vi
+} from 'vitest'
 import * as cheerio from 'cheerio'
 import { createServer } from '#/server/server.js'
 import { api } from '#/server/common/helpers/api-client.js'
 import { assignedFacilities } from '#/server/mocks/assigned-facilities.js'
+import { statusCodes } from '#/server/common/constants/status-codes.js'
 
 vi.mock('#/server/common/helpers/api-client.js', () => ({
-  api: { get: vi.fn() }
+  api: { get: vi.fn(), put: vi.fn() }
 }))
 
 const BASE = '/operators/facility-report/pollutant-release'
+const SELECT_TYPE = `${BASE}/select-type`
+const SAVE_URL = '/draft-facility-reports/MOCK-3/pollutant-release'
 
 describe('pollutant release form journey', () => {
   let server
   let cookies = {}
 
   beforeAll(async () => {
-    api.get.mockResolvedValue(assignedFacilities)
     server = await createServer()
     await server.initialize()
+  })
+
+  beforeEach(() => {
+    api.get.mockResolvedValue(assignedFacilities)
+    api.put.mockResolvedValue({})
   })
 
   afterAll(async () => {
@@ -46,134 +61,282 @@ describe('pollutant release form journey', () => {
     return response
   }
 
+  const get = (url) => send('GET', url)
   const post = (url, fields) =>
     send('POST', url, { crumb: cookies.crumb, ...fields })
+  const page = async (url) => cheerio.load((await get(url)).payload)
 
-  const selectFacility = () =>
-    send('GET', '/operators/facility-report?facilityId=MOCK-3')
-
-  test('goes back to the facilities list when no facility is chosen', async () => {
+  async function startWith(releaseType) {
     cookies = {}
-    const response = await send('GET', `${BASE}/new`)
+    await get('/operators/facility-report?facilityId=MOCK-3')
+    await get(SELECT_TYPE)
+    return post(SELECT_TYPE, { releaseType })
+  }
 
-    expect(response.statusCode).toBe(302)
+  const firstOption = ($, selector) => $(selector).first().attr('value')
+
+  describe('choosing the type of release', () => {
+    test('goes back to the facilities list when no facility is chosen', async () => {
+      cookies = {}
+      const shown = await get(SELECT_TYPE)
+      await get('/operators/facilities')
+      const posted = await post(SELECT_TYPE, { releaseType: 'air' })
+
+      expect(shown.headers.location).toBe('/operators/select-facility')
+      expect(posted.headers.location).toBe('/operators/select-facility')
+    })
+
+    test('the Add link on the report page goes to it', async () => {
+      cookies = {}
+      await get('/operators/facility-report?facilityId=MOCK-3')
+      const $ = await page('/operators/facility-report')
+
+      expect($('.govuk-summary-card__actions a').first().attr('href')).toBe(
+        SELECT_TYPE
+      )
+    })
+
+    test('asks for air, water or land and names the facility', async () => {
+      cookies = {}
+      await get('/operators/facility-report?facilityId=MOCK-3')
+      const $ = await page(SELECT_TYPE)
+
+      expect($('.govuk-caption-l').text()).toBe('Celsa Swansea Scrap Yard')
+      expect($('h1').text().trim()).toBe('What type of release was it?')
+      expect(
+        $('input[name=releaseType]')
+          .map((_i, input) => $(input).attr('value'))
+          .get()
+      ).toEqual(['air', 'water', 'land'])
+      expect($('.govuk-back-link').attr('href')).toBe(
+        '/operators/facility-report'
+      )
+    })
+
+    test('shows the Welsh text when the language is cy', async () => {
+      cookies = {}
+      await get('/operators/facility-report?facilityId=MOCK-3')
+      const $ = await page(`${SELECT_TYPE}?language=cy`)
+
+      expect($('h1').text().trim()).toBe('What type of release was it? --CY')
+    })
+
+    test.each([
+      ['nothing is chosen', {}],
+      ['an unknown type is sent', { releaseType: 'sea' }]
+    ])('shows an error when %s', async (_name, fields) => {
+      cookies = {}
+      await get('/operators/facility-report?facilityId=MOCK-3')
+      await get(SELECT_TYPE)
+      const response = await post(SELECT_TYPE, fields)
+      const $ = cheerio.load(response.payload)
+
+      expect(response.statusCode).toBe(statusCodes.badRequest)
+      expect($('.govuk-error-summary').text()).toContain(
+        'Select the type of release'
+      )
+    })
+
+    test.each(['air', 'water', 'land'])(
+      'choosing %s goes to that form, which starts at the pollutant page',
+      async (releaseType) => {
+        const chosen = await startWith(releaseType)
+        const start = await get(chosen.headers.location)
+
+        expect(chosen.headers.location).toBe(`${BASE}/${releaseType}`)
+        expect(start.headers.location).toBe(
+          `${BASE}/${releaseType}/select-pollutant`
+        )
+      }
+    )
+  })
+
+  describe('an air release', () => {
+    test('walks the pages, saving each one to the backend, and returns to the report on submit', async () => {
+      const chosen = await startWith('air')
+      expect(api.put).not.toHaveBeenCalled()
+
+      const pollutantUrl = `${BASE}/air/select-pollutant`
+      await get(chosen.headers.location)
+      const pollutantPage = await page(pollutantUrl)
+      expect(pollutantPage('h1').text()).toContain(
+        'Which pollutant was released to air?'
+      )
+      const pollutant = firstOption(pollutantPage, 'select option[value!=""]')
+      const afterPollutant = await post(pollutantUrl, { KvHONC: pollutant })
+      expect(afterPollutant.headers.location).toBe(`${BASE}/air/amount`)
+      expect(api.put).toHaveBeenLastCalledWith(
+        `${SAVE_URL}/air`,
+        { page: 'select-pollutant', answers: { KvHONC: pollutant } },
+        expect.anything()
+      )
+
+      const amountPage = await page(`${BASE}/air/amount`)
+      expect(amountPage('h1').text()).toContain(`${pollutant} released to air`)
+      expect(amountPage('title').text()).toContain(
+        `${pollutant} released to air`
+      )
+      const no = amountPage('input[name=jANjxX]').last().attr('value')
+      const afterAmount = await post(`${BASE}/air/amount`, {
+        WReiuv: '200000.7',
+        jANjxX: no
+      })
+      expect(afterAmount.headers.location).toBe(`${BASE}/air/data-source`)
+      expect(api.put).toHaveBeenLastCalledWith(
+        `${SAVE_URL}/air`,
+        {
+          page: 'amount',
+          answers: { KvHONC: pollutant, WReiuv: 200000.7, jANjxX: 'No' }
+        },
+        expect.anything()
+      )
+
+      const sourcePage = await page(`${BASE}/air/data-source`)
+      const measured = firstOption(sourcePage, 'input[name=rhYwvG]')
+      const afterSource = await post(`${BASE}/air/data-source`, {
+        rhYwvG: measured
+      })
+      expect(afterSource.headers.location).toBe(
+        `${BASE}/air/measurement-method`
+      )
+
+      const methodPage = await page(`${BASE}/air/measurement-method`)
+      const afterMethod = await post(`${BASE}/air/measurement-method`, {
+        XuRWLk: firstOption(methodPage, 'input[name=XuRWLk]')
+      })
+      expect(afterMethod.headers.location).toBe(`${BASE}/air/check-answers`)
+      expect(api.put).toHaveBeenCalledTimes(4)
+      expect(api.put.mock.lastCall[1].page).toBe('measurement-method')
+
+      const summary = await get(`${BASE}/air/check-answers`)
+      expect(summary.statusCode).toBe(statusCodes.ok)
+
+      const submitted = await post(`${BASE}/air/check-answers`, {})
+      expect(submitted.statusCode).toBe(statusCodes.seeOther)
+      expect((await get(submitted.headers.location)).headers.location).toBe(
+        '/operators/facility-report'
+      )
+    })
+
+    test('asks how much was accidental when some was, using the earlier answers', async () => {
+      await startWith('air')
+      const pollutantUrl = `${BASE}/air/select-pollutant`
+      const pollutantPage = await page(pollutantUrl)
+      const pollutant = firstOption(pollutantPage, 'select option[value!=""]')
+      await post(pollutantUrl, { KvHONC: pollutant })
+      const amountPage = await page(`${BASE}/air/amount`)
+      const yes = amountPage('input[name=jANjxX]').first().attr('value')
+
+      const afterAmount = await post(`${BASE}/air/amount`, {
+        WReiuv: '10',
+        jANjxX: yes
+      })
+      const accidental = await page(afterAmount.headers.location)
+
+      expect(afterAmount.headers.location).toBe(`${BASE}/air/accidental-amount`)
+      expect(accidental('h1').text()).toContain(
+        'How much of the total was released accidentally?'
+      )
+      expect(accidental('.govuk-hint').text()).toContain(
+        `You entered a total amount of 10kg of ${pollutant.charAt(0).toLowerCase()}${pollutant.slice(1)} released to air`
+      )
+    })
+
+    test('does not save a page that is only shown', async () => {
+      await startWith('air')
+      api.put.mockClear()
+
+      await get(`${BASE}/air/select-pollutant`)
+
+      expect(api.put).not.toHaveBeenCalled()
+    })
+
+    test('does not save a page that fails validation', async () => {
+      await startWith('air')
+      await get(`${BASE}/air/select-pollutant`)
+      api.put.mockClear()
+
+      const response = await post(`${BASE}/air/select-pollutant`, {})
+
+      expect(response.statusCode).toBe(statusCodes.ok)
+      expect(api.put).not.toHaveBeenCalled()
+    })
+
+    test('shows an error rather than carrying on when the backend refuses the save', async () => {
+      await startWith('air')
+      const pollutantPage = await page(`${BASE}/air/select-pollutant`)
+      api.put.mockRejectedValue(new Error('Backend API PUT failed with 409'))
+
+      const response = await post(`${BASE}/air/select-pollutant`, {
+        KvHONC: firstOption(pollutantPage, 'select option[value!=""]')
+      })
+
+      expect(response.statusCode).toBe(statusCodes.internalServerError)
+    })
+  })
+
+  describe('a water release', () => {
+    test('uses water in the headings and saves to the water form', async () => {
+      await startWith('water')
+      const pollutantUrl = `${BASE}/water/select-pollutant`
+      const pollutantPage = await page(pollutantUrl)
+      const pollutant = firstOption(pollutantPage, 'select option[value!=""]')
+
+      expect(pollutantPage('h1').text()).toContain(
+        'Which pollutant was released to water?'
+      )
+
+      await post(pollutantUrl, { KvHONC: pollutant })
+      const amountPage = await page(`${BASE}/water/amount`)
+
+      expect(amountPage('h1').text()).toContain(
+        `${pollutant} released to water`
+      )
+      expect(api.put).toHaveBeenLastCalledWith(
+        `${SAVE_URL}/water`,
+        { page: 'select-pollutant', answers: { KvHONC: pollutant } },
+        expect.anything()
+      )
+    })
+  })
+
+  test('choosing the type again clears the earlier answers', async () => {
+    await startWith('air')
+    const pollutantUrl = `${BASE}/air/select-pollutant`
+    const pollutantPage = await page(pollutantUrl)
+    await post(pollutantUrl, {
+      KvHONC: firstOption(pollutantPage, 'select option[value!=""]')
+    })
+
+    await post(SELECT_TYPE, { releaseType: 'air' })
+    const again = await page(pollutantUrl)
+
+    expect(again('select option[selected]')).toHaveLength(0)
+  })
+
+  test('sends a form page to the facilities list when no facility is chosen', async () => {
+    cookies = {}
+
+    const response = await get(`${BASE}/air/select-pollutant`)
+
     expect(response.headers.location).toBe('/operators/select-facility')
   })
 
-  test('the Add link on the report page starts the form', async () => {
-    cookies = {}
-    await selectFacility()
-    const report = await send('GET', '/operators/facility-report')
-    const $ = cheerio.load(report.payload)
-
-    expect($('.govuk-summary-card__actions a').first().attr('href')).toBe(
-      `${BASE}/new`
-    )
-  })
-
-  test('walks the pages and returns to the report page on submit', async () => {
-    cookies = {}
-    await selectFacility()
-
-    const start = await send('GET', `${BASE}/new`)
-    expect(start.headers.location).toBe(BASE)
-
-    const first = await send('GET', BASE)
-    expect(first.headers.location).toBe(`${BASE}/what-type-of-release-was-it`)
-
-    const type = await send('GET', first.headers.location)
-    expect(type.statusCode).toBe(200)
-    expect(cheerio.load(type.payload)('h1').text()).toContain(
-      'What type of release was it?'
-    )
-
-    const radio = cheerio.load(type.payload)('input[type=radio]').first()
-    const afterType = await post(first.headers.location, {
-      oRoqFv: radio.attr('value')
-    })
-    expect(afterType.headers.location).toBe(
-      `${BASE}/which-pollutant-was-released-to-air`
-    )
-
-    const pollutantPage = cheerio.load(
-      (await send('GET', afterType.headers.location)).payload
-    )
-    expect(pollutantPage('h1').text()).toContain(
-      'Which pollutant was released to air?'
-    )
-    const pollutant = pollutantPage('select option[value!=""]')
-      .first()
-      .attr('value')
-    const afterPollutant = await post(afterType.headers.location, {
-      KvHONC: pollutant
-    })
-    expect(afterPollutant.headers.location).toBe(
-      `${BASE}/carbon-dioxide-co2-released-to-air`
-    )
-
-    const amountPage = cheerio.load(
-      (await send('GET', afterPollutant.headers.location)).payload
-    )
-    expect(amountPage('h1').text()).toContain(`${pollutant} released to air`)
-    expect(amountPage('title').text()).toContain(`${pollutant} released to air`)
-    const no = amountPage('input[name=jANjxX]').last().attr('value')
-    const afterAmount = await post(afterPollutant.headers.location, {
-      WReiuv: '200000.7',
-      jANjxX: no
-    })
-    expect(afterAmount.headers.location).toBe(`${BASE}/summary`)
-
-    const summary = await send('GET', `${BASE}/summary`)
-    expect(summary.statusCode).toBe(200)
-
-    const submitted = await post(`${BASE}/summary`, {})
-    expect(submitted.statusCode).toBe(303)
-
-    const status = await send('GET', submitted.headers.location)
-    expect(status.headers.location).toBe('/operators/facility-report')
-  })
-
-  test('uses the chosen release type in the next page headings', async () => {
-    cookies = {}
-    await selectFacility()
-    await send('GET', `${BASE}/new`)
-
-    const afterType = await post(`${BASE}/what-type-of-release-was-it`, {
-      oRoqFv: 'Release to water'
-    })
-    const pollutantPage = cheerio.load(
-      (await send('GET', afterType.headers.location)).payload
-    )
-
-    expect(pollutantPage('h1').text()).toContain(
-      'Which pollutant was released to water?'
-    )
-  })
-
   test('responds with not found for a form that does not exist', async () => {
-    const response = await send(
-      'GET',
-      '/operators/facility-report/no-such-form'
-    )
+    await startWith('air')
 
-    expect(response.statusCode).toBe(404)
-  })
+    const response = await get(`${BASE}/no-such-form`)
 
-  test('starting again clears earlier answers', async () => {
-    await send('GET', `${BASE}/new`)
-    const page = await send('GET', `${BASE}/what-type-of-release-was-it`)
-
-    expect(
-      cheerio.load(page.payload)('input[type=radio]:checked')
-    ).toHaveLength(0)
+    expect(response.statusCode).toBe(statusCodes.notFound)
   })
 
   test('shows Welsh content as English plus --CY', async () => {
-    const response = await send(
-      'GET',
-      `${BASE}/what-type-of-release-was-it?language=cy`
-    )
+    await startWith('air')
 
-    expect(cheerio.load(response.payload)('h1').text()).toContain('--CY')
+    const $ = await page(`${BASE}/air/select-pollutant?language=cy`)
+
+    expect($('h1').text()).toContain(
+      'Which pollutant was released to air? --CY'
+    )
   })
 })

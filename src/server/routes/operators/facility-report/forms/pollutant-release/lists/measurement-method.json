@@ -1,0 +1,68 @@
+{
+  "name": "aXZoGD",
+  "title": "List for question XuRWLk",
+  "type": "string",
+  "items": [
+    {
+      "id": "2a70f581-74a7-404a-a879-fd5c39495bee",
+      "text": "M-ALT",
+      "value": "M-ALT"
+    },
+    {
+      "id": "5c015d3b-1cdf-4591-81c5-a2906f0ad397",
+      "text": "M-CRM",
+      "value": "M-CRM"
+    },
+    {
+      "id": "57b2e233-a955-40f6-bff2-990dbeac4be9",
+      "text": "M-ETS",
+      "value": "M-ETS"
+    },
+    {
+      "id": "23597edb-763c-400a-aee7-092e4dd7de1b",
+      "text": "M-INT",
+      "value": "M-INT"
+    },
+    {
+      "id": "e7d39ff9-b4c3-4a8c-bc98-54fe9e0d1432",
+      "text": "M-IPCC",
+      "value": "M-IPCC"
+    },
+    {
+      "id": "501c1f5f-3981-4b66-ac4a-3603fc426bd9",
+      "text": "M-MAB",
+      "value": "M-MAB"
+    },
+    {
+      "id": "5fdfd09e-8af6-4d0e-aede-f0b7e19621ed",
+      "text": "M-NRB",
+      "value": "M-NRB"
+    },
+    {
+      "id": "13ad041c-743d-4223-96f1-ac3a35acdd97",
+      "text": "M-OTH",
+      "value": "M-OTH"
+    },
+    {
+      "id": "a109b23f-20b8-4e72-abe5-79c71d4a244d",
+      "text": "M-PER",
+      "value": "M-PER"
+    },
+    {
+      "id": "3814fe1c-4e73-4a2c-8fb0-4bc0a6dc02ca",
+      "text": "M-SSC",
+      "value": "M-SSC"
+    },
+    {
+      "id": "838a2671-d29f-4536-94f7-5d40d7183711",
+      "text": "M-UNECE/EMEP",
+      "value": "M-UNECE/EMEP"
+    },
+    {
+      "id": "001ade49-fe5a-41fa-868e-d2b8667c8a69",
+      "text": "M-WEIGH",
+      "value": "M-WEIGH"
+    }
+  ],
+  "id": "44b1e814-3c9d-48e0-b15b-78b676854a3f"
+}

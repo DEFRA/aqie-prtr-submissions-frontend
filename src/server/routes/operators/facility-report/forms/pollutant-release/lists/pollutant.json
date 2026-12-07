@@ -3,5 +3,5 @@
   "title": "List for question KvHONC",
   "type": "string",
   "id": "a4b2ee34-fb84-4bb3-ac02-3fe8d8b88844",
-  "source": "/pollutants"
+  "source": "/pollutants?releaseType=[[releaseType]]"
 }

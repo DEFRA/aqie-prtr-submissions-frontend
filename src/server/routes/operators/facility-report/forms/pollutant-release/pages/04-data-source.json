@@ -1,0 +1,20 @@
+{
+  "title": "",
+  "path": "/data-source",
+  "components": [
+    {
+      "type": "RadiosField",
+      "title": "How did you get the data for {{ KvHONC | slice: 0, 1 | downcase }}{{ KvHONC | slice: 1, 200 }} releases to [[releaseType]]?",
+      "name": "rhYwvG",
+      "shortDescription": "How did you get the data?",
+      "hint": "",
+      "list": "a50353da-1688-4ec3-a1e7-6937692cd236",
+      "errorDescription": "an option",
+      "options": { "required": true },
+      "schema": {},
+      "id": "33f40b24-4779-487a-86a9-6a5e6418e715"
+    }
+  ],
+  "next": [],
+  "id": "fffbe7fb-65c1-4dce-851e-b6ff903411ae"
+}

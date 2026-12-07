@@ -1,0 +1,34 @@
+{
+  "title": "",
+  "path": "/accidental-amount",
+  "components": [
+    {
+      "type": "Html",
+      "title": "Total amount entered",
+      "name": "totalEnteredHint",
+      "content": "<p class=\"govuk-hint\">You entered a total amount of {{ WReiuv }}kg of {{ KvHONC | slice: 0, 1 | downcase }}{{ KvHONC | slice: 1, 200 }} released to [[releaseType]]</p>",
+      "options": {},
+      "schema": {},
+      "id": "7d2c9a10-5b1e-4c55-9a7e-2f0f6b8e3a41"
+    },
+    {
+      "type": "NumberField",
+      "title": "How much of the total was released accidentally?",
+      "name": "AOmVlp",
+      "shortDescription": "Amount released accidentally",
+      "hint": "",
+      "errorDescription": "the amount released accidentally",
+      "options": {
+        "required": true,
+        "classes": "govuk-input--width-10",
+        "prefix": "",
+        "suffix": "kg"
+      },
+      "schema": {},
+      "id": "6dc0b9eb-2c0f-4879-87c4-3dd692d8c2f0"
+    }
+  ],
+  "next": [],
+  "id": "ad3cac21-138b-468d-811e-824f1a6da5cf",
+  "condition": "e34e24ea-9d25-441a-98bf-caebc1576ba2"
+}
