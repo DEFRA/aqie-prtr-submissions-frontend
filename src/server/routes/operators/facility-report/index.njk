@@ -27,7 +27,10 @@
         text: noDataText
       }) }}
 
-      {{ govukButton({ text: submitText }) }}
+      <form method="post" action="{{ submitHref }}" novalidate>
+        <input type="hidden" name="crumb" value="{{ crumb }}">
+        {{ govukButton({ text: submitText }) }}
+      </form>
 
       <p class="govuk-body">
         <a class="govuk-link govuk-link--no-visited-state" href="{{ saveAndReturnHref }}">{{ saveAndReturnText }}</a>

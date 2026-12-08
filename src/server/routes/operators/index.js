@@ -2,6 +2,10 @@ import { modules } from '#/config/modules.js'
 import { facilitiesController } from './facilities/controller.js'
 import { facilityReportController } from './facility-report/controller.js'
 import { startFormController } from './facility-report/start-form.js'
+import {
+  cannotSubmitController,
+  submitReportController
+} from './facility-report/submit-controller.js'
 import { missingFacilityController } from './missing-facility/controller.js'
 import { notResponsibleController } from './not-responsible/controller.js'
 
@@ -26,6 +30,16 @@ export const operators = {
           method: 'GET',
           path: `/${prefix}/facility-report`,
           ...facilityReportController
+        },
+        {
+          method: 'POST',
+          path: `/${prefix}/facility-report/submit`,
+          ...submitReportController
+        },
+        {
+          method: 'GET',
+          path: `/${prefix}/facility-report/cannot-submit`,
+          ...cannotSubmitController
         },
         {
           method: 'GET',
