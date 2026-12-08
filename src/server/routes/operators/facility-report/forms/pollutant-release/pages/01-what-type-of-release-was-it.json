@@ -1,6 +1,6 @@
 {
   "title": "",
-  "path": "/what-type-of-release-was-it",
+  "path": "/select-type",
   "components": [
     {
       "type": "RadiosField",
