@@ -74,4 +74,81 @@ describe('Operator facility report page', () => {
       '/operators/facility-report?facilityId=MOCK-1'
     )
   })
+
+  describe('submitting without any data', () => {
+    const selectFacility = async () => {
+      const select = await get('/operators/facility-report?facilityId=MOCK-3')
+      const report = await get('/operators/facility-report', cookieFrom(select))
+      const cookie = [cookieFrom(select), cookieFrom(report)]
+        .filter(Boolean)
+        .join('; ')
+      const crumb = cookie.match(/crumb=([^;]+)/)?.[1]
+      return { cookie, crumb, report }
+    }
+
+    test('the Submit button posts to the submit route with the CSRF token', async () => {
+      const { report, crumb } = await selectFacility()
+      const $ = cheerio.load(report.payload)
+
+      expect($('main form').attr('action')).toBe(
+        '/operators/facility-report/submit'
+      )
+      expect($('main form input[name=crumb]').attr('value')).toBe(crumb)
+    })
+
+    test('goes to the cannot submit page, which names the facility', async () => {
+      const { cookie, crumb } = await selectFacility()
+      const submit = await server.inject({
+        method: 'POST',
+        url: '/operators/facility-report/submit',
+        payload: { crumb },
+        headers: { cookie }
+      })
+
+      expect(submit.statusCode).toBe(303)
+      expect(submit.headers.location).toBe(
+        '/operators/facility-report/cannot-submit'
+      )
+
+      const page = await get(submit.headers.location, cookie)
+      const $ = cheerio.load(page.payload)
+
+      expect(page.statusCode).toBe(200)
+      expect($('.govuk-caption-xl').text()).toBe('Celsa Swansea Scrap Yard')
+      expect($('h1').text()).toBe('You cannot submit this report yet')
+      expect($('main .govuk-body').first().text()).toContain(
+        'You must add data for at least one of the reporting categories'
+      )
+      expect($('main a.govuk-link').attr('href')).toBe(
+        '/operators/facility-report'
+      )
+    })
+
+    test('shows the Welsh text when the language is cy', async () => {
+      const { cookie } = await selectFacility()
+      const page = await get(
+        '/operators/facility-report/cannot-submit?language=cy',
+        cookie
+      )
+
+      expect(cheerio.load(page.payload)('h1').text()).toBe(
+        'You cannot submit this report yet --CY'
+      )
+    })
+
+    test('both routes go back to the facilities list when no facility is selected', async () => {
+      const page = await get('/operators/facility-report/cannot-submit')
+      const home = await get('/operators/select-facility')
+      const crumb = cookieFrom(home).match(/crumb=([^;]+)/)?.[1]
+      const submit = await server.inject({
+        method: 'POST',
+        url: '/operators/facility-report/submit',
+        payload: { crumb },
+        headers: { cookie: cookieFrom(home) }
+      })
+
+      expect(page.headers.location).toBe('/operators/select-facility')
+      expect(submit.headers.location).toBe('/operators/select-facility')
+    })
+  })
 })

@@ -32,6 +32,11 @@ export const content = {
       },
       error: 'Select the type of release',
       continue: 'Continue'
+    },
+    cannotSubmit: {
+      title: 'You cannot submit this report yet',
+      body: 'You must add data for at least one of the reporting categories: pollutant releases, pollutant transfers, or waste transfers.',
+      returnLink: 'Return to report summary'
     }
   },
   cy: {
@@ -67,6 +72,11 @@ export const content = {
       },
       error: 'Select the type of release --CY',
       continue: 'Continue --CY'
+    },
+    cannotSubmit: {
+      title: 'You cannot submit this report yet --CY',
+      body: 'You must add data for at least one of the reporting categories: pollutant releases, pollutant transfers, or waste transfers. --CY',
+      returnLink: 'Return to report summary --CY'
     }
   }
 }

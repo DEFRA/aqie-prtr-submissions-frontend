@@ -8,7 +8,7 @@ import {
 import { getFacility } from '../facilities/service.js'
 
 const TEXT = 'operators.facility-report'
-const FACILITIES_PATH = '/operators/select-facility'
+export const FACILITIES_PATH = '/operators/select-facility'
 export const SESSION_KEY = 'selectedFacilityId'
 const REPORTING_YEAR = 2026
 const SECTION_KEYS = [
@@ -59,7 +59,8 @@ export const facilityReportController = {
       noDataText: text('noDataText'),
       submitText: text('submit'),
       saveAndReturnText: text('saveAndReturn'),
-      saveAndReturnHref: FACILITIES_PATH
+      saveAndReturnHref: FACILITIES_PATH,
+      submitHref: `${REPORT_PATH}/submit`
     })
   }
 }
