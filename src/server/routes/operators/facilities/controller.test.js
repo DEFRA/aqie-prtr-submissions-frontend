@@ -71,10 +71,12 @@ describe('facilities controller', () => {
     expect(getAssignedFacilities).toHaveBeenCalledWith({ credential: null })
   })
 
+  const reportHref = '/operators/facility-report?facilityId=E1'
+
   test.each([
-    ['in-progress', 'Report in progress', 'govuk-tag--yellow', '#'],
+    ['in-progress', 'Report in progress', 'govuk-tag--yellow', reportHref],
     ['submitted', 'Report submitted', 'govuk-tag--blue', null],
-    ['not-started', 'Not started', null, '#']
+    ['not-started', 'Not started', null, reportHref]
   ])(
     'maps status %s to text %s, tag %s and link %s',
     async (status, text, tagClass, href) => {

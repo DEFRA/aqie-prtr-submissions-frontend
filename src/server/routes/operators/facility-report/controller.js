@@ -1,0 +1,58 @@
+import Boom from '@hapi/boom'
+import { DEFAULT_LANG, translate } from '#/server/common/helpers/i18n.js'
+import { getFacility } from '../facilities/service.js'
+
+const TEXT = 'operators.facility-report'
+export const FACILITIES_PATH = '/operators/select-facility'
+export const REPORT_PATH = '/operators/facility-report'
+export const SESSION_KEY = 'selectedFacilityId'
+const REPORTING_YEAR = 2026
+const SECTION_KEYS = [
+  'pollutantReleases',
+  'pollutantTransfers',
+  'wasteTransfers'
+]
+
+// ?facilityId=... stores the chosen facility in the session and redirects to the clean URL.
+export const facilityReportController = {
+  async handler(request, h) {
+    const { facilityId } = request.query
+
+    if (facilityId) {
+      if (!(await getFacility(facilityId))) {
+        throw Boom.notFound('Facility not found')
+      }
+      request.yar.set(SESSION_KEY, facilityId)
+      return h.redirect(REPORT_PATH)
+    }
+
+    const selectedId = request.yar.get(SESSION_KEY)
+    const facility = selectedId && (await getFacility(selectedId))
+    if (!facility) {
+      return h.redirect(FACILITIES_PATH)
+    }
+
+    const language = request.app?.language ?? DEFAULT_LANG
+    const text = (key) => translate(language, `${TEXT}.${key}`)
+
+    return h.view('operators/facility-report/index', {
+      pageTitle: text('title')
+        .replace('{name}', facility.name)
+        .replace('{year}', REPORTING_YEAR),
+      backLink: { href: FACILITIES_PATH },
+      intro: text('intro'),
+      sections: SECTION_KEYS.map((key) => ({
+        title: text(`sections.${key}.title`),
+        emptyText: text(`sections.${key}.empty`),
+        addText: text('add'),
+        addHref: '#'
+      })),
+      noDataSummary: text('noDataSummary'),
+      noDataText: text('noDataText'),
+      submitText: text('submit'),
+      saveAndReturnText: text('saveAndReturn'),
+      saveAndReturnHref: FACILITIES_PATH,
+      submitHref: `${REPORT_PATH}/submit`
+    })
+  }
+}

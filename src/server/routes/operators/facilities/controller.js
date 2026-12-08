@@ -17,13 +17,15 @@ const STATUSES = {
 // Items follow the govukTaskList macro params.
 const ITEM_CLASSES = 'govuk-!-padding-top-4 govuk-!-padding-bottom-4'
 
-function toViewModel({ facilityName, status }, language) {
+function toViewModel({ nationalId, facilityName, status }, language) {
   const shown = STATUSES[status]
   const text = shown ? translate(language, `${TEXT}.status.${status}`) : ''
 
   return {
-    title: { text: facilityName }, // The report page comes next: until then, no link target.
-    href: shown?.isLinked ? '#' : null,
+    title: { text: facilityName },
+    href: shown?.isLinked
+      ? `/operators/facility-report?facilityId=${encodeURIComponent(nationalId)}`
+      : null,
     classes: ITEM_CLASSES,
     status: shown?.tagClass
       ? { tag: { text, classes: shown.tagClass } }
