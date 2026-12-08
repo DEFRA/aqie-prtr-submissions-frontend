@@ -30,7 +30,7 @@ describe('loadFormDefinition', () => {
     const definition = await loadFormDefinition(dir, options)
 
     expect(definition.pages.map((page) => page.path)).toEqual([
-      '/what-type-of-release-was-it',
+      '/select-type',
       '/which-pollutant-was-released-to-air',
       '/carbon-dioxide-co2-released-to-air',
       '/summary'

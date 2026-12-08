@@ -79,7 +79,7 @@ describe('pollutant release form journey', () => {
     expect(start.headers.location).toBe(BASE)
 
     const first = await send('GET', BASE)
-    expect(first.headers.location).toBe(`${BASE}/what-type-of-release-was-it`)
+    expect(first.headers.location).toBe(`${BASE}/select-type`)
 
     const type = await send('GET', first.headers.location)
     expect(type.statusCode).toBe(200)
@@ -138,7 +138,7 @@ describe('pollutant release form journey', () => {
     await selectFacility()
     await send('GET', `${BASE}/new`)
 
-    const afterType = await post(`${BASE}/what-type-of-release-was-it`, {
+    const afterType = await post(`${BASE}/select-type`, {
       oRoqFv: 'Release to water'
     })
     const pollutantPage = cheerio.load(
@@ -161,7 +161,7 @@ describe('pollutant release form journey', () => {
 
   test('starting again clears earlier answers', async () => {
     await send('GET', `${BASE}/new`)
-    const page = await send('GET', `${BASE}/what-type-of-release-was-it`)
+    const page = await send('GET', `${BASE}/select-type`)
 
     expect(
       cheerio.load(page.payload)('input[type=radio]:checked')
@@ -169,10 +169,7 @@ describe('pollutant release form journey', () => {
   })
 
   test('shows Welsh content as English plus --CY', async () => {
-    const response = await send(
-      'GET',
-      `${BASE}/what-type-of-release-was-it?language=cy`
-    )
+    const response = await send('GET', `${BASE}/select-type?language=cy`)
 
     expect(cheerio.load(response.payload)('h1').text()).toContain('--CY')
   })
