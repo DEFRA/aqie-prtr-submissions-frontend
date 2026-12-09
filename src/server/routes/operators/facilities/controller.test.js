@@ -71,33 +71,35 @@ describe('facilities controller', () => {
     expect(getAssignedFacilities).toHaveBeenCalledWith({ credential: null })
   })
 
-  const reportHref = '/operators/facility-report?facilityId=E1'
-
   test.each([
-    ['in-progress', 'Report in progress', 'govuk-tag--yellow', reportHref],
-    ['submitted', 'Report submitted', 'govuk-tag--blue', null],
-    ['not-started', 'Not started', null, reportHref]
+    ['in-progress', 'Report in progress', true],
+    ['submitted', 'Report submitted', false],
+    ['not-started', 'Not started', true]
   ])(
-    'maps status %s to text %s, tag %s and link %s',
-    async (status, text, tagClass, href) => {
+    'gives status %s the text %s and can open %s',
+    async (status, statusText, canOpen) => {
       const { context } = await renderWith([facility('Site', status)])
 
       expect(context.facilities[0]).toEqual({
-        title: { text: 'Site' },
-        href,
-        classes: 'govuk-!-padding-top-4 govuk-!-padding-bottom-4',
-        status: tagClass ? { tag: { text, classes: tagClass } } : { text }
+        nationalId: 'E1',
+        facilityName: 'Site',
+        status,
+        statusText,
+        canOpen
       })
     }
   )
 
   test.each(['approved', 'rejected', 'published', 'something-new'])(
-    'shows no text and no link for the status %s',
+    'shows no text and cannot open the status %s',
     async (status) => {
       const { context } = await renderWith([facility('Site', status)])
 
-      expect(context.facilities[0].href).toBeNull()
-      expect(context.facilities[0].status).toEqual({ text: '' })
+      expect(context.facilities[0]).toMatchObject({
+        status: null,
+        statusText: '',
+        canOpen: false
+      })
     }
   )
 
