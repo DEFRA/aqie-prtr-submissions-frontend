@@ -34,6 +34,10 @@ describe('facility report controller', () => {
 
     expect(getFacility).toHaveBeenCalledWith('f-006')
     expect(request.yar.set).toHaveBeenCalledWith('selectedFacilityId', 'f-006')
+    expect(request.yar.set).toHaveBeenCalledWith(
+      'selectedFacilityName',
+      'Celsa Swansea'
+    )
     expect(result).toEqual({ redirectedTo: '/operators/facility-report' })
   })
 

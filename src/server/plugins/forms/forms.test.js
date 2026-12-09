@@ -119,6 +119,18 @@ describe('pollutant release form journey', () => {
       const $ = await page(`${SELECT_TYPE}?language=cy`)
 
       expect($('h1').text().trim()).toBe('What type of release was it? --CY')
+      expect($('main .govuk-button-group a').text().trim()).toBe('Cancel --CY')
+    })
+
+    test('has a cancel link next to Continue that goes back to the facility report', async () => {
+      cookies = {}
+      await get('/operators/facility-report?facilityId=MOCK-3')
+      const $ = await page(SELECT_TYPE)
+
+      expect($('main .govuk-button-group a').text().trim()).toBe('Cancel')
+      expect($('main .govuk-button-group a').attr('href')).toBe(
+        '/operators/facility-report'
+      )
     })
 
     test.each([
@@ -152,6 +164,19 @@ describe('pollutant release form journey', () => {
   })
 
   describe('an air release', () => {
+    test('the pollutant page names the facility and has a cancel link to the facility report', async () => {
+      await startWith('air')
+
+      const $ = await page(`${BASE}/air/select-pollutant`)
+
+      expect($('.govuk-caption-l').text()).toBe('Celsa Swansea Scrap Yard')
+      expect($('.govuk-back-link').attr('href')).toBe(SELECT_TYPE)
+      expect($('main .govuk-button-group a').text().trim()).toBe('Cancel')
+      expect($('main .govuk-button-group a').attr('href')).toBe(
+        '/operators/facility-report'
+      )
+    })
+
     test('walks the pages, saving each one to the backend, and returns to the report on submit', async () => {
       const chosen = await startWith('air')
       expect(api.put).not.toHaveBeenCalled()
@@ -210,12 +235,28 @@ describe('pollutant release form journey', () => {
 
       const summary = await get(`${BASE}/air/check-answers`)
       expect(summary.statusCode).toBe(statusCodes.ok)
+      expect(cheerio.load(summary.payload)('.govuk-caption-l').text()).toBe(
+        'Celsa Swansea Scrap Yard'
+      )
 
       const submitted = await post(`${BASE}/air/check-answers`, {})
       expect(submitted.statusCode).toBe(statusCodes.seeOther)
       expect((await get(submitted.headers.location)).headers.location).toBe(
         '/operators/facility-report'
       )
+    })
+
+    test('later pages go back to the previous page, not to the type page', async () => {
+      await startWith('air')
+      const pollutantUrl = `${BASE}/air/select-pollutant`
+      const pollutantPage = await page(pollutantUrl)
+      await post(pollutantUrl, {
+        KvHONC: firstOption(pollutantPage, 'select option[value!=""]')
+      })
+
+      const $ = await page(`${BASE}/air/amount`)
+
+      expect($('.govuk-back-link').attr('href')).toBe(pollutantUrl)
     })
 
     test('asks how much was accidental when some was, using the earlier answers', async () => {

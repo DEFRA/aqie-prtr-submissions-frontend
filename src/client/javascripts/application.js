@@ -7,8 +7,10 @@ import {
   SkipLink
 } from 'govuk-frontend'
 import cookies from './cookies.js'
+import { initAutocomplete } from './autocomplete.js'
 
 cookies.init()
+initAutocomplete()
 
 createAll(Button)
 createAll(Checkboxes)

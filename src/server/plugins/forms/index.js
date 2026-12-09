@@ -2,10 +2,18 @@ import path from 'node:path'
 import formsEngine from '@defra/forms-engine-plugin'
 import { config } from '#/config/config.js'
 import { context } from '#/config/nunjucks/context/context.js'
-import { DEFAULT_LANG } from '#/server/common/helpers/i18n.js'
-import { SESSION_KEY } from '#/server/routes/operators/facility-report/controller.js'
+import { DEFAULT_LANG, translate } from '#/server/common/helpers/i18n.js'
+import {
+  FACILITY_NAME_KEY,
+  SESSION_KEY
+} from '#/server/routes/operators/facility-report/controller.js'
 import { DraftCacheService } from './draft-cache-service.js'
-import { REPORT_PATH, journeyPath, journeys } from './journeys.js'
+import {
+  REPORT_PATH,
+  findJourneyOfPath,
+  journeyPath,
+  journeys
+} from './journeys.js'
 import {
   createFormsService,
   formSubmissionService,
@@ -14,8 +22,36 @@ import {
 
 const FACILITIES_PATH = '/operators/select-facility'
 
-// The forms engine has its own `t`, so ours must not replace it.
-const viewContext = ({ t, ...rest } = {}) => rest
+// Our templates for the engine's heading and form partials: they add the
+// facility caption and the cancel link. They are searched before the engine's own.
+const VIEWS_PATH = 'src/server/plugins/forms/views'
+
+// The engine gives every page a Back link except the first, which goes back to
+// the page where the type was chosen.
+function firstPageBackLink(request) {
+  const journey = findJourneyOfPath(request?.path ?? '')
+  const firstPath = request?.app?.model?.def?.pages?.[0]?.path
+  const isFirstPage = firstPath && `/${request.params?.path}` === firstPath
+
+  return journey && isFirstPage
+    ? { href: `${journeyPath(journey)}/select-type` }
+    : undefined
+}
+
+// The forms engine has its own `t`, so ours must not replace it. The facility
+// caption and the cancel link are shown on every form page.
+function viewContext(request) {
+  const { t, ...rest } = context(request)
+  const language = request?.app?.language ?? DEFAULT_LANG
+
+  return {
+    ...rest,
+    facilityName: request?.yar?.get(FACILITY_NAME_KEY),
+    cancelText: translate(language, 'common.cancel'),
+    cancelHref: REPORT_PATH,
+    backLink: firstPageBackLink(request)
+  }
+}
 
 // Only reachable with a facility chosen. The engine's own confirmation page is
 // skipped: a submitted form goes straight back to the facility report.
@@ -46,12 +82,13 @@ export function createForms(server) {
       nunjucks: {
         baseLayoutPath: 'layouts/page.njk',
         paths: [
+          path.resolve(root, VIEWS_PATH),
           path.resolve(root, 'node_modules/govuk-frontend/dist'),
           path.resolve(root, 'src/server/common/templates'),
           path.resolve(root, 'src/server/common/components')
         ]
       },
-      viewContext: (request) => viewContext(context(request)),
+      viewContext,
       getLanguage: (request) => request.app?.language ?? DEFAULT_LANG,
       onRequest,
       services: {

@@ -1,0 +1,117 @@
+{# Copy of the forms engine's summary page (5.0.1) with the facility caption added: compare with it when upgrading the plugin #}
+{% extends baseLayoutPath %}
+
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+{% from "partials/components.html" import componentList with context %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {% if previewMode %}
+        {% include "partials/preview-banner.html" %}
+      {% endif %}
+
+      {% if paymentState and paymentState.preAuth and paymentState.preAuth.status == 'success' %}
+        {{ govukNotificationBanner({
+          type: "success",
+          titleText: t('pages.summary.paymentSuccessBannerTitle'),
+          html: "<h3 class=\"govuk-notification-banner__heading\">" + t('pages.summary.paymentSuccessTitle') + "</h3><p class=\"govuk-body\">" + t('pages.summary.paymentSuccessBody') + "</p>"
+        }) }}
+      {% endif %}
+
+      {% if errors %}
+        {{ govukErrorSummary({
+          titleText: t('errors.title'),
+          errorList: checkErrorTemplates(errors)
+        }) }}
+      {% endif %}
+
+      {% if hasMissingNotificationEmail %}
+        {% include "partials/warn-missing-notification-email.html" %}
+      {% endif %}
+
+      {% if facilityName %}
+        <span class="govuk-caption-l" id="facility-name">{{ facilityName }}</span>
+      {% endif %}
+      <h1 class="govuk-heading-l">
+        {{ pageTitle }}
+      </h1>
+
+      {% for section in checkAnswers %}
+        {% if section.title.text %}
+          <h2 class="govuk-heading-m">
+            {{ section.title.text }}
+          </h2>
+          {{ govukSummaryList(section.summaryList) }}
+        {% else %}
+          <div class="{% if not loop.first %}govuk-!-margin-top-9 govuk-!-padding-top-4{% endif %}">
+            {{ govukSummaryList(section.summaryList) }}
+          </div>
+        {% endif %}
+      {% endfor %}
+
+      {% if paymentDetails %}
+        <h2 class="govuk-heading-m">
+          {{ paymentDetails.title.text }}
+        </h2>
+        {{ govukSummaryList(paymentDetails.summaryList) }}
+      {% endif %}
+
+      <form method="post" action="#" novalidate>
+        <input type="hidden" name="crumb" value="{{ crumb }}">
+
+        {% block customPageContent %}{% endblock %}
+
+        {{ componentList(components) }}
+
+        {% if declaration %}
+          <h2 class="govuk-heading-m" id="declaration">{{ t('pages.summary.declaration') }}</h2>
+          <div class="govuk-body">
+          {{ declaration | safe }}
+          </div>
+        {% endif %}
+
+        <div class="govuk-button-group">
+          {% set isDeclaration = declaration or components | length %}
+          {% set paymentPending = paymentRequired and not paymentState %}
+
+          {% set submitButtonText = t('pages.summary.submit') %}
+          {% if paymentPending %}
+            {% set submitButtonText = t('pages.summary.payAndSubmit') %}
+          {% elif isDeclaration %}
+            {% set submitButtonText = t('pages.summary.acceptAndSubmit') %}
+          {% endif %}
+
+          {# The prevent-multiple-clicks CSS class wires up to debounce-click.js to disable the button for 10s.
+              For those with JS enabled, it will help prevent multiple submissions when a large form is taking a while to submit.
+              When a better fix is implemented, this class can be removed and preventDoubleClick should be set back to true. #}
+          {{ govukButton({
+            text: submitButtonText,
+            classes: "prevent-multiple-clicks",
+            name: "action",
+            value: "send",
+            preventDoubleClick: false
+          }) }}
+
+          {% if allowSaveAndExit %}
+            {{ govukButton({
+              text: t('pages.summary.saveAndExit'),
+              classes: "govuk-button--secondary",
+              name: "action",
+              value: "save-and-exit",
+              preventDoubleClick: true
+            }) }}
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {% if config.cdpEnvironment == 'local' and context | length and not context.isForceAccess %}
+    {% include "partials/debug.html" %}
+  {% endif %}
+{% endblock %}

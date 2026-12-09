@@ -29,6 +29,8 @@ function renderPage(request, h, { facility, error }) {
     errorSummaryTitle: translate(language, 'common.errorSummaryTitle'),
     errorMessage,
     continueText: text('continue'),
+    cancelText: translate(language, 'common.cancel'),
+    cancelHref: REPORT_PATH,
     items: journey.forms.map(({ slug }) => ({
       value: slug,
       text: text(`options.${slug}`)

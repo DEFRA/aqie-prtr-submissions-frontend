@@ -10,6 +10,8 @@ import { getFacility } from '../facilities/service.js'
 const TEXT = 'operators.facility-report'
 export const FACILITIES_PATH = '/operators/select-facility'
 export const SESSION_KEY = 'selectedFacilityId'
+// Forms pages show the name as a caption without asking the backend again.
+export const FACILITY_NAME_KEY = 'selectedFacilityName'
 const REPORTING_YEAR = 2026
 const SECTION_KEYS = [
   'pollutantReleases',
@@ -27,10 +29,12 @@ export const facilityReportController = {
     const { facilityId } = request.query
 
     if (facilityId) {
-      if (!(await getFacility(facilityId))) {
+      const facility = await getFacility(facilityId)
+      if (!facility) {
         throw Boom.notFound('Facility not found')
       }
       request.yar.set(SESSION_KEY, facilityId)
+      request.yar.set(FACILITY_NAME_KEY, facility.name)
       return h.redirect(REPORT_PATH)
     }
 
