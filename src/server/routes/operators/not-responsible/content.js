@@ -2,8 +2,7 @@ export const content = {
   'en-GB': {
     title:
       'Contact your regulator about facilities you are not responsible for',
-    intro:
-      'Tell your regulator which facilities you are not responsible for.',
+    intro: 'Tell your regulator which facilities you are not responsible for.',
     knowResponsible:
       'If you know who is responsible for these facilities, give your regulator their details.',
     nextHeading: 'What happens next',
