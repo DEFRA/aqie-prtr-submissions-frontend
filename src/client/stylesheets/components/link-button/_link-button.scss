@@ -1,0 +1,23 @@
+@use 'govuk-frontend' as *;
+
+// A button that looks like a link, for actions that must be a POST form:
+// opening a facility's report creates it. DC admin has the same component.
+.app-link-button {
+  // Keep this component aligned with GOV.UK's tested link behaviour.
+  // Do not add `.govuk-link` here because it would duplicate hover/focus rules.
+  @include govuk-link-common;
+  @include govuk-link-style-default;
+
+  // A button never matches :link, so it needs the link colour set here.
+  color: govuk-functional-colour(link);
+
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  font: inherit;
+  line-height: inherit;
+  // Long facility names wrap: keep the lines left-aligned, like a link.
+  text-align: left;
+}

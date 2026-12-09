@@ -1,106 +1,173 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest'
-import { facilityReportController } from './controller.js'
-import { getFacility } from '../facilities/service.js'
+import {
+  cannotSubmitController,
+  facilityReportController,
+  openFacilityReportController,
+  submitReportController
+} from './controller.js'
+import { getFacilityReport, openFacilityReport } from './service.js'
 
-vi.mock('../facilities/service.js', () => ({ getFacility: vi.fn() }))
+vi.mock('./service.js', () => ({
+  getFacilityReport: vi.fn(),
+  openFacilityReport: vi.fn()
+}))
+
+const LIST_PATH = '/operators/select-facility'
+const REPORT_PATH = '/operators/facility-report'
+const REPORT_ID = '0'.repeat(24)
+const REPORT = {
+  reportingYear: 2025,
+  facilityName: 'Celsa Swansea',
+  isEditable: true,
+  pollutantReleases: [],
+  pollutantTransfers: [],
+  wasteTransfers: []
+}
 
 const h = {
   view: vi.fn((template, context) => ({ template, context })),
-  redirect: vi.fn((location) => ({ redirectedTo: location }))
+  redirect: vi.fn((location) => ({
+    redirectedTo: location,
+    code: (statusCode) => ({ redirectedTo: location, statusCode })
+  }))
 }
 
-const swansea = { id: 'f-006', name: 'Celsa Swansea' }
-
-function makeRequest({ query = {}, selected, app } = {}) {
+function makeRequest({ session, payload, app } = {}) {
   return {
-    query,
+    payload,
     app,
-    yar: { get: vi.fn(() => selected), set: vi.fn() }
+    yar: { get: vi.fn(() => session), set: vi.fn() }
   }
 }
 
+// A request from someone who has chosen a facility on the list.
+const chosenRequest = (options = {}) =>
+  makeRequest({ session: { reportId: REPORT_ID }, ...options })
+
 describe('facility report controller', () => {
   beforeEach(() => {
-    getFacility.mockReset()
-    h.view.mockClear()
-    h.redirect.mockClear()
+    vi.clearAllMocks()
+    getFacilityReport.mockResolvedValue(REPORT)
   })
 
-  test('stores the facility in the session and redirects to the clean URL', async () => {
-    getFacility.mockResolvedValue(swansea)
-    const request = makeRequest({ query: { facilityId: 'f-006' } })
+  test('choosing a facility opens its report and keeps the report ID in the session', async () => {
+    openFacilityReport.mockResolvedValue({ reportId: REPORT_ID })
+    const request = makeRequest({ payload: { nationalId: 'E1' } })
 
-    const result = await facilityReportController.handler(request, h)
+    const result = await openFacilityReportController.handler(request, h)
 
-    expect(getFacility).toHaveBeenCalledWith('f-006')
-    expect(request.yar.set).toHaveBeenCalledWith('selectedFacilityId', 'f-006')
-    expect(result).toEqual({ redirectedTo: '/operators/facility-report' })
+    expect(openFacilityReport).toHaveBeenCalledWith({
+      credential: null,
+      nationalId: 'E1'
+    })
+    expect(request.yar.set).toHaveBeenCalledWith('facilityReport', {
+      reportId: REPORT_ID
+    })
+    expect(result).toEqual({ redirectedTo: REPORT_PATH, statusCode: 303 })
   })
 
-  test('responds with not found when the requested facility does not exist', async () => {
-    getFacility.mockResolvedValue(undefined)
-    const request = makeRequest({ query: { facilityId: 'unknown' } })
+  describe('the report page', () => {
+    test('shows the report from the backend', async () => {
+      const { template, context } = await facilityReportController.handler(
+        chosenRequest(),
+        h
+      )
 
-    await expect(
-      facilityReportController.handler(request, h)
-    ).rejects.toMatchObject({ isBoom: true, output: { statusCode: 404 } })
-    expect(request.yar.set).not.toHaveBeenCalled()
+      expect(getFacilityReport).toHaveBeenCalledWith({
+        credential: null,
+        reportId: REPORT_ID
+      })
+      expect(template).toBe('operators/facility-report/index')
+      expect(context).toMatchObject({
+        pageTitle: 'Celsa Swansea report for 2025',
+        backLink: { href: LIST_PATH },
+        submitHref: `${REPORT_PATH}/submit`
+      })
+      expect(context.sections.map((section) => section.title)).toEqual([
+        'Pollutant releases',
+        'Pollutant transfers to wastewater',
+        'Waste transfers'
+      ])
+    })
+
+    test('keeps a $ in the facility name as it is', async () => {
+      getFacilityReport.mockResolvedValue({
+        ...REPORT,
+        facilityName: "Plant $' Works"
+      })
+
+      const { context } = await facilityReportController.handler(
+        chosenRequest(),
+        h
+      )
+
+      expect(context.pageTitle).toBe("Plant $' Works report for 2025")
+    })
+
+    test('uses the Welsh text when the request language is cy', async () => {
+      const { context } = await facilityReportController.handler(
+        chosenRequest({ app: { language: 'cy' } }),
+        h
+      )
+
+      expect(context.pageTitle).toBe('Celsa Swansea report for 2025 --CY')
+    })
   })
 
-  test('renders the report page for the facility held in the session', async () => {
-    getFacility.mockResolvedValue(swansea)
+  describe('Submit', () => {
+    test('goes to the cannot submit page when the report is empty', async () => {
+      const result = await submitReportController.handler(chosenRequest(), h)
 
-    const { template, context } = await facilityReportController.handler(
-      makeRequest({ selected: 'f-006' }),
+      expect(result).toEqual({
+        redirectedTo: `${REPORT_PATH}/cannot-submit`,
+        statusCode: 303
+      })
+    })
+
+    test.each(['pollutantReleases', 'pollutantTransfers', 'wasteTransfers'])(
+      'goes back to the report when %s has an item',
+      async (key) => {
+        getFacilityReport.mockResolvedValue({ ...REPORT, [key]: [{}] })
+
+        const result = await submitReportController.handler(chosenRequest(), h)
+
+        expect(result).toEqual({ redirectedTo: REPORT_PATH, statusCode: 303 })
+      }
+    )
+  })
+
+  test('the cannot submit page names the facility', async () => {
+    const { template, context } = await cannotSubmitController.handler(
+      chosenRequest(),
       h
     )
 
-    expect(getFacility).toHaveBeenCalledWith('f-006')
-    expect(template).toBe('operators/facility-report/index')
+    expect(template).toBe('operators/facility-report/cannot-submit')
     expect(context).toMatchObject({
-      pageTitle: 'Celsa Swansea report for 2026',
-      backLink: { href: '/operators/select-facility' },
-      noDataSummary: 'No data to report',
-      submitText: 'Submit',
-      saveAndReturnText: 'Save and come back later'
-    })
-    expect(context.sections.map((section) => section.title)).toEqual([
-      'Pollutant releases',
-      'Pollutant transfers to wastewater',
-      'Waste transfers'
-    ])
-    expect(context.sections[0]).toMatchObject({
-      emptyText: 'You have not added any pollutant releases.',
-      addText: 'Add'
+      pageTitle: 'You cannot submit this report yet',
+      facilityName: 'Celsa Swansea',
+      returnHref: REPORT_PATH
     })
   })
 
-  test('uses the Welsh text when the request language is cy', async () => {
-    getFacility.mockResolvedValue(swansea)
+  describe.each([
+    ['the report page', facilityReportController],
+    ['Submit', submitReportController],
+    ['the cannot submit page', cannotSubmitController]
+  ])('%s', (_name, controller) => {
+    test('goes back to the list when no facility has been chosen', async () => {
+      const result = await controller.handler(makeRequest(), h)
 
-    const { context } = await facilityReportController.handler(
-      makeRequest({ selected: 'f-006', app: { language: 'cy' } }),
-      h
-    )
+      expect(getFacilityReport).not.toHaveBeenCalled()
+      expect(result.redirectedTo).toBe(LIST_PATH)
+    })
 
-    expect(context.pageTitle).toBe('Celsa Swansea report for 2026 --CY')
-  })
+    test('goes back to the list when the report has been submitted', async () => {
+      getFacilityReport.mockResolvedValue({ ...REPORT, isEditable: false })
 
-  test('redirects to the facilities list when no facility is in the session', async () => {
-    const result = await facilityReportController.handler(makeRequest(), h)
+      const result = await controller.handler(chosenRequest(), h)
 
-    expect(getFacility).not.toHaveBeenCalled()
-    expect(result).toEqual({ redirectedTo: '/operators/select-facility' })
-  })
-
-  test('redirects to the facilities list when the stored facility no longer exists', async () => {
-    getFacility.mockResolvedValue(undefined)
-
-    const result = await facilityReportController.handler(
-      makeRequest({ selected: 'gone' }),
-      h
-    )
-
-    expect(result).toEqual({ redirectedTo: '/operators/select-facility' })
+      expect(result.redirectedTo).toBe(LIST_PATH)
+    })
   })
 })
