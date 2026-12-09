@@ -2,51 +2,51 @@
 {% from "govuk/components/tag/macro.njk" import govukTag %}
 
 {% block content %}
-  <div class="govuk-grid-row">
-    <div class="govuk-grid-column-two-thirds">
-      <h1 class="govuk-heading-l">{{ pageTitle }}</h1>
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">{{ pageTitle }}</h1>
 
-      {% if facilities.length %}
-        {# The tag colour for each status. A status without one shows as plain text. #}
-        {% set tagClasses = {
-          "in-progress": "govuk-tag--yellow",
-          "submitted": "govuk-tag--blue"
-        } %}
-        {# Opening a report creates it, so each facility is a button in one POST form, not a link. #}
-        <form method="post" action="/operators/facility-report" novalidate>
-          <input type="hidden" name="crumb" value="{{ crumb }}">
-          <ul class="govuk-task-list" data-testid="facilities-list">
-            {% for facility in facilities %}
-              <li class="govuk-task-list__item govuk-!-padding-top-4 govuk-!-padding-bottom-4">
-                <div class="govuk-task-list__name-and-hint">
-                  {% if facility.canOpen %}
-                    <button type="submit" name="nationalId" value="{{ facility.nationalId }}" class="app-link-button" aria-describedby="facility-{{ loop.index }}-status">{{ facility.facilityName }}</button>
-                  {% else %}
-                    {{ facility.facilityName }}
-                  {% endif %}
-                </div>
-                <div class="govuk-task-list__status" id="facility-{{ loop.index }}-status">
-                  {% if tagClasses[facility.status] %}
-                    {{ govukTag({ text: facility.statusText, classes: tagClasses[facility.status] }) }}
-                  {% else %}
-                    {{ facility.statusText }}
-                  {% endif %}
-                </div>
-              </li>
-            {% endfor %}
-          </ul>
-        </form>
-      {% else %}
-        <p class="govuk-body">{{ noFacilities }}</p>
-      {% endif %}
+      {% if facilities.length %}
+        {# The tag colour for each status. A status without one shows as plain text. #}
+        {% set tagClasses = {
+          "in-progress": "govuk-tag--yellow",
+          "submitted": "govuk-tag--blue"
+        } %}
+        {# Opening a report creates it, so each facility is a button in one POST form, not a link. #}
+        <form method="post" action="/operators/facility-report" novalidate>
+          <input type="hidden" name="crumb" value="{{ crumb }}">
+          <ul class="govuk-task-list" data-testid="facilities-list">
+            {% for facility in facilities %}
+              <li class="govuk-task-list__item govuk-!-padding-top-4 govuk-!-padding-bottom-4">
+                <div class="govuk-task-list__name-and-hint">
+                  {% if facility.canOpen %}
+                    <button type="submit" name="nationalId" value="{{ facility.nationalId }}" class="app-link-button" aria-describedby="facility-{{ loop.index }}-status">{{ facility.facilityName }}</button>
+                  {% else %}
+                    {{ facility.facilityName }}
+                  {% endif %}
+                </div>
+                <div class="govuk-task-list__status" id="facility-{{ loop.index }}-status">
+                  {% if tagClasses[facility.status] %}
+                    {{ govukTag({ text: facility.statusText, classes: tagClasses[facility.status] }) }}
+                  {% else %}
+                    {{ facility.statusText }}
+                  {% endif %}
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        </form>
+      {% else %}
+        <p class="govuk-body">{{ noFacilities }}</p>
+      {% endif %}
 
-      <h2 class="govuk-heading-m govuk-!-margin-top-7">{{ listCorrectHeading }}</h2>
-      <p class="govuk-body">
-        <a class="govuk-link" href="/operators/facilities/missing">{{ missingFacilityLink }}</a>
-      </p>
-      <p class="govuk-body">
-        <a class="govuk-link" href="/operators/facilities/not-responsible">{{ facilityYouAreNoteResponsible }}</a>
-      </p>
-    </div>
-  </div>
+      <h2 class="govuk-heading-m govuk-!-margin-top-7">{{ listCorrectHeading }}</h2>
+      <p class="govuk-body">
+        <a class="govuk-link" href="/operators/facilities/missing">{{ missingFacilityLink }}</a>
+      </p>
+      <p class="govuk-body">
+        <a class="govuk-link" href="/operators/facilities/not-responsible">{{ facilityYouAreNoteResponsible }}</a>
+      </p>
+    </div>
+  </div>
 {% endblock %}
