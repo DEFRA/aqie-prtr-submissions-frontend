@@ -20,7 +20,7 @@ export class DraftCacheService extends CacheService {
   async setState(request, state) {
     const saved = await super.setState(request, state)
     const { slug, path: page } = request.params
-    const nationalId = request.yar.get(SESSION_KEY)
+    const nationalId = request.yar.get(SESSION_KEY)?.nationalId
     const journey = findJourneyOfPath(request.path)
 
     if (request.method === 'post' && nationalId && journey && page) {

@@ -14,12 +14,21 @@ import { assignedFacilities } from '#/server/mocks/assigned-facilities.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 
 vi.mock('#/server/common/helpers/api-client.js', () => ({
-  api: { get: vi.fn(), put: vi.fn() }
+  api: { get: vi.fn(), post: vi.fn(), put: vi.fn() }
 }))
 
 const BASE = '/operators/facility-report/pollutant-release'
 const SELECT_TYPE = `${BASE}/select-type`
 const SAVE_URL = '/draft-facility-reports/MOCK-3/pollutant-release'
+const REPORT_ID = '0'.repeat(24)
+const REPORT = {
+  reportingYear: 2025,
+  facilityName: 'Celsa Swansea Scrap Yard',
+  isEditable: true,
+  pollutantReleases: [],
+  pollutantTransfers: [],
+  wasteTransfers: []
+}
 
 describe('pollutant release form journey', () => {
   let server
@@ -31,7 +40,10 @@ describe('pollutant release form journey', () => {
   })
 
   beforeEach(() => {
-    api.get.mockResolvedValue(assignedFacilities)
+    api.get.mockImplementation(async (path) =>
+      path === '/assigned-facilities' ? assignedFacilities : REPORT
+    )
+    api.post.mockResolvedValue({ reportId: REPORT_ID })
     api.put.mockResolvedValue({})
   })
 
@@ -66,9 +78,16 @@ describe('pollutant release form journey', () => {
     send('POST', url, { crumb: cookies.crumb, ...fields })
   const page = async (url) => cheerio.load((await get(url)).payload)
 
+  // Chooses a facility on the list, as the browser does: its form posts the National ID.
+  async function selectFacility() {
+    await get('/operators/select-facility')
+    return post('/operators/facility-report', { nationalId: 'MOCK-3' })
+  }
+
   async function startWith(releaseType) {
     cookies = {}
-    await get('/operators/facility-report?facilityId=MOCK-3')
+    await selectFacility()
+    await get('/operators/facility-report')
     await get(SELECT_TYPE)
     return post(SELECT_TYPE, { releaseType })
   }
@@ -88,7 +107,8 @@ describe('pollutant release form journey', () => {
 
     test('the Add link on the report page goes to it', async () => {
       cookies = {}
-      await get('/operators/facility-report?facilityId=MOCK-3')
+      await selectFacility()
+      await get('/operators/facility-report')
       const $ = await page('/operators/facility-report')
 
       expect($('.govuk-summary-card__actions a').first().attr('href')).toBe(
@@ -98,7 +118,8 @@ describe('pollutant release form journey', () => {
 
     test('asks for air, water or land and names the facility', async () => {
       cookies = {}
-      await get('/operators/facility-report?facilityId=MOCK-3')
+      await selectFacility()
+      await get('/operators/facility-report')
       const $ = await page(SELECT_TYPE)
 
       expect($('.govuk-caption-l').text()).toBe('Celsa Swansea Scrap Yard')
@@ -115,7 +136,8 @@ describe('pollutant release form journey', () => {
 
     test('shows the Welsh text when the language is cy', async () => {
       cookies = {}
-      await get('/operators/facility-report?facilityId=MOCK-3')
+      await selectFacility()
+      await get('/operators/facility-report')
       const $ = await page(`${SELECT_TYPE}?language=cy`)
 
       expect($('h1').text().trim()).toBe('What type of release was it? --CY')
@@ -124,7 +146,8 @@ describe('pollutant release form journey', () => {
 
     test('has a cancel link next to Continue that goes back to the facility report', async () => {
       cookies = {}
-      await get('/operators/facility-report?facilityId=MOCK-3')
+      await selectFacility()
+      await get('/operators/facility-report')
       const $ = await page(SELECT_TYPE)
 
       expect($('main .govuk-button-group a').text().trim()).toBe('Cancel')
@@ -138,7 +161,8 @@ describe('pollutant release form journey', () => {
       ['an unknown type is sent', { releaseType: 'sea' }]
     ])('shows an error when %s', async (_name, fields) => {
       cookies = {}
-      await get('/operators/facility-report?facilityId=MOCK-3')
+      await selectFacility()
+      await get('/operators/facility-report')
       await get(SELECT_TYPE)
       const response = await post(SELECT_TYPE, fields)
       const $ = cheerio.load(response.payload)

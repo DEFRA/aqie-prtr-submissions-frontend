@@ -5,26 +5,20 @@ import {
   journeyPath,
   REPORT_PATH
 } from '#/server/plugins/forms/journeys.js'
-import { getFacility } from '../facilities/service.js'
-import { SESSION_KEY } from './controller.js'
+import { getChosenReport } from './controller.js'
 
 const TEXT = 'operators.facility-report.selectReleaseType'
 const FACILITIES_PATH = '/operators/select-facility'
 const journey = findJourney('pollutant-release')
 
-async function selectedFacility(request) {
-  const selectedId = request.yar.get(SESSION_KEY)
-  return selectedId && getFacility(selectedId)
-}
-
-function renderPage(request, h, { facility, error }) {
+function renderPage(request, h, { report, error }) {
   const language = request.app?.language ?? DEFAULT_LANG
   const text = (key) => translate(language, `${TEXT}.${key}`)
   const errorMessage = error && text('error')
 
   return h.view('operators/facility-report/select-release-type', {
     pageTitle: text('title'),
-    facilityName: facility.name,
+    facilityName: report.facilityName,
     backLink: { href: REPORT_PATH },
     errorSummaryTitle: translate(language, 'common.errorSummaryTitle'),
     errorMessage,
@@ -42,18 +36,18 @@ function renderPage(request, h, { facility, error }) {
 // form (air, water or land) the forms engine runs.
 export const selectReleaseTypeController = {
   async handler(request, h) {
-    const facility = await selectedFacility(request)
-    if (!facility) {
+    const report = await getChosenReport(request)
+    if (!report?.isEditable) {
       return h.redirect(FACILITIES_PATH)
     }
-    return renderPage(request, h, { facility })
+    return renderPage(request, h, { report })
   }
 }
 
 export const submitReleaseTypeController = {
   async handler(request, h) {
-    const facility = await selectedFacility(request)
-    if (!facility) {
+    const report = await getChosenReport(request)
+    if (!report?.isEditable) {
       return h.redirect(FACILITIES_PATH)
     }
 
@@ -61,7 +55,7 @@ export const submitReleaseTypeController = {
       ({ slug }) => slug === request.payload?.releaseType
     )
     if (!form) {
-      return renderPage(request, h, { facility, error: true }).code(
+      return renderPage(request, h, { report, error: true }).code(
         statusCodes.badRequest
       )
     }

@@ -13,7 +13,7 @@ describe('not responsible controller', () => {
         'Contact your regulator about facilities you are not responsible for',
       backLink: { href: '/operators/select-facility' },
       intro:
-        'Tell your regulator you are not responsible for reporting data for the facilities you selected.',
+        'Tell your regulator which facilities you are not responsible for.',
       knowResponsible:
         'If you know who is responsible for these facilities, give your regulator their details.',
       nextHeading: 'What happens next',

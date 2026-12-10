@@ -29,7 +29,7 @@
 
       <form method="post" action="{{ submitHref }}" novalidate>
         <input type="hidden" name="crumb" value="{{ crumb }}">
-        {{ govukButton({ text: submitText }) }}
+        {{ govukButton({ text: submitText, preventDoubleClick: true }) }}
       </form>
 
       <p class="govuk-body">

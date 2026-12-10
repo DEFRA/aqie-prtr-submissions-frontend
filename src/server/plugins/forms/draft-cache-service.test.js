@@ -27,7 +27,7 @@ function makeRequest(overrides = {}) {
     method: 'post',
     path: '/operators/facility-report/pollutant-release/air/amount',
     params: { slug: 'air', path: 'amount' },
-    yar: { id: 'session-1', get: vi.fn(() => 'E119_160') },
+    yar: { id: 'session-1', get: vi.fn(() => ({ nationalId: 'E119_160' })) },
     ...overrides
   }
 }

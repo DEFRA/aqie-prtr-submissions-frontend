@@ -47,17 +47,18 @@ describe('Operator facilities page', () => {
     const items = $('[data-testid="facilities-list"] li')
 
     expect(items).toHaveLength(3)
+    expect(items.first().hasClass('govuk-!-padding-top-4')).toBe(true)
     expect(items.first().text()).toContain(
       'Celsa Manufacturing (UK) Limited, Tremorfa Melt Shop'
     )
-    expect(items.first().find('a')).toHaveLength(1)
-    expect(items.first().find('a').attr('aria-describedby')).toBe(
-      'facility-1-status'
-    )
+    const openButton = items.first().find('button')
+    expect(openButton.attr('name')).toBe('nationalId')
+    expect(openButton.attr('value')).toBe('MOCK-1')
+    expect(openButton.attr('aria-describedby')).toBe('facility-1-status')
     expect(items.first().find('.govuk-tag--yellow').text().trim()).toBe(
       'Report in progress'
     )
-    expect(items.eq(1).find('a')).toHaveLength(0)
+    expect(items.eq(1).find('button')).toHaveLength(0)
     expect(items.eq(1).find('.govuk-tag--blue').text().trim()).toBe(
       'Report submitted'
     )
