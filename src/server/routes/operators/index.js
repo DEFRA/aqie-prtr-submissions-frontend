@@ -1,15 +1,19 @@
+import Joi from 'joi'
+
 import { modules } from '#/config/modules.js'
 import { facilitiesController } from './facilities/controller.js'
-import { facilityReportController } from './facility-report/controller.js'
-import { startFormController } from './facility-report/start-form.js'
 import {
   cannotSubmitController,
+  facilityReportController,
+  openFacilityReportController,
   submitReportController
-} from './facility-report/submit-controller.js'
+} from './facility-report/controller.js'
 import { missingFacilityController } from './missing-facility/controller.js'
 import { notResponsibleController } from './not-responsible/controller.js'
 
 const prefix = 'operators'
+// The backend's limit for a National ID.
+const MAX_NATIONAL_ID_LENGTH = 100
 
 export const operators = {
   plugin: {
@@ -30,6 +34,21 @@ export const operators = {
           method: 'GET',
           path: `/${prefix}/facility-report`,
           ...facilityReportController
+        },
+        {
+          method: 'POST',
+          path: `/${prefix}/facility-report`,
+          options: {
+            validate: {
+              payload: Joi.object({
+                nationalId: Joi.string()
+                  .trim()
+                  .max(MAX_NATIONAL_ID_LENGTH)
+                  .required()
+              })
+            }
+          },
+          ...openFacilityReportController
         },
         {
           method: 'POST',

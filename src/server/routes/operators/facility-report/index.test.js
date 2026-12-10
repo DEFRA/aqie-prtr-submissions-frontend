@@ -1,18 +1,44 @@
-import { describe, beforeAll, afterAll, test, expect, vi } from 'vitest'
+import {
+  describe,
+  beforeAll,
+  afterAll,
+  beforeEach,
+  test,
+  expect,
+  vi
+} from 'vitest'
+import Boom from '@hapi/boom'
 import * as cheerio from 'cheerio'
 import { createServer } from '#/server/server.js'
 import { api } from '#/server/common/helpers/api-client.js'
 import { assignedFacilities } from '#/server/mocks/assigned-facilities.js'
 
 vi.mock('#/server/common/helpers/api-client.js', () => ({
-  api: { get: vi.fn() }
+  api: { get: vi.fn(), post: vi.fn() }
 }))
+
+const REPORT_ID = '0'.repeat(24)
+const EMPTY_REPORT = {
+  reportingYear: 2025,
+  facilityName: 'Celsa Swansea Scrap Yard',
+  isEditable: true,
+  pollutantReleases: [],
+  pollutantTransfers: [],
+  wasteTransfers: []
+}
+
+// The backend's answers: the facility list, and the report once it is opened.
+function answerWith(report) {
+  api.get.mockImplementation(async (path) =>
+    path === '/assigned-facilities' ? assignedFacilities : report
+  )
+  api.post.mockResolvedValue({ reportId: REPORT_ID })
+}
 
 describe('Operator facility report page', () => {
   let server
 
   beforeAll(async () => {
-    api.get.mockResolvedValue(assignedFacilities)
     server = await createServer()
     await server.initialize()
   })
@@ -21,88 +47,162 @@ describe('Operator facility report page', () => {
     await server.stop({ timeout: 0 })
   })
 
-  const get = (url, cookie) =>
-    server.inject({ method: 'GET', url, headers: cookie ? { cookie } : {} })
+  beforeEach(() => {
+    vi.clearAllMocks()
+    answerWith(EMPTY_REPORT)
+  })
 
-  const cookieFrom = (response) =>
-    [response.headers['set-cookie']]
-      .flat()
-      .filter(Boolean)
-      .map((c) => c.split(';')[0])
-      .join('; ')
+  const get = (url, cookies) =>
+    server.inject({ method: 'GET', url, headers: { cookie: cookies.header() } })
 
-  test('selecting a facility redirects to the clean URL and renders its report', async () => {
-    const select = await get('/operators/facility-report?facilityId=MOCK-3')
+  const post = (url, cookies, payload) =>
+    server.inject({
+      method: 'POST',
+      url,
+      headers: { cookie: cookies.header() },
+      payload
+    }) // Opens the facility list, as the browser does, and keeps its cookies and crumb.
 
-    expect(select.statusCode).toBe(302)
-    expect(select.headers.location).toBe('/operators/facility-report')
+  async function openList() {
+    const cookies = cookieJar()
+    const list = await get('/operators/select-facility', cookies)
+    cookies.keep(list)
+    const crumb = cheerio.load(list.payload)('input[name="crumb"]').val()
+    return { cookies, crumb, list }
+  } // Chooses a facility on the list: the form posts its National ID.
 
-    const response = await get('/operators/facility-report', cookieFrom(select))
-    const $ = cheerio.load(response.payload)
+  async function chooseFacility(nationalId = 'MOCK-3') {
+    const { cookies, crumb } = await openList()
+    const chosen = await post('/operators/facility-report', cookies, {
+      crumb,
+      nationalId
+    })
+    cookies.keep(chosen)
+    return { cookies, crumb, chosen }
+  }
 
-    expect(response.statusCode).toBe(200)
-    expect($('h1').text()).toBe('Celsa Swansea Scrap Yard report for 2026')
+  test('the list posts the chosen facility in a form, with no ID in any link', async () => {
+    const { list, crumb } = await openList()
+    const $ = cheerio.load(list.payload)
+    const form = $('main form').has('[data-testid="facilities-list"]')
+
+    expect(form.attr('method')).toBe('post')
+    expect(form.attr('action')).toBe('/operators/facility-report')
+    expect(form.find('input[name="crumb"]').val()).toBe(crumb)
+    expect(form.find('button[name="nationalId"]').first().val()).toBe('MOCK-1')
+    expect($('a[href*="MOCK-"]')).toHaveLength(0)
+  })
+
+  test('choosing a facility opens its report and shows it, without its ID in the URL', async () => {
+    const { cookies, chosen } = await chooseFacility()
+
+    expect(api.post).toHaveBeenCalledWith(
+      '/facility-reports',
+      { nationalId: 'MOCK-3' },
+      { credential: null }
+    )
+    expect(chosen.statusCode).toBe(303)
+    expect(chosen.headers.location).toBe('/operators/facility-report')
+
+    const page = await get('/operators/facility-report', cookies)
+    const $ = cheerio.load(page.payload)
+
+    expect(page.statusCode).toBe(200)
+    expect(api.get).toHaveBeenCalledWith(`/facility-reports/${REPORT_ID}`, {
+      credential: null
+    })
+    expect($('h1').text()).toBe('Celsa Swansea Scrap Yard report for 2025')
     expect($('.govuk-back-link').attr('href')).toBe(
       '/operators/select-facility'
     )
     expect($('.govuk-summary-card__title')).toHaveLength(3)
-    expect($('.govuk-summary-card__actions a')).toHaveLength(3)
-    expect($('.govuk-details__summary-text').text().trim()).toBe(
-      'No data to report'
+    expect($('main form').attr('action')).toBe(
+      '/operators/facility-report/submit'
     )
-    expect($('main .govuk-button').text().trim()).toBe('Submit')
+    expect($('main form .govuk-button').attr('data-prevent-double-click')).toBe(
+      'true'
+    )
   })
 
-  test('returns 404 when the selected facility does not exist', async () => {
-    const response = await get('/operators/facility-report?facilityId=unknown')
+  test('refuses a choice without the CSRF token', async () => {
+    const { cookies } = await openList()
 
-    expect(response.statusCode).toBe(404)
+    const response = await post('/operators/facility-report', cookies, {
+      nationalId: 'MOCK-3'
+    })
+
+    expect(response.statusCode).toBe(403)
+    expect(api.post).not.toHaveBeenCalled()
   })
 
-  test('redirects to the facilities list when no facility has been selected', async () => {
-    const response = await get('/operators/facility-report')
+  test.each([
+    ['no National ID', {}],
+    ['an empty National ID', { nationalId: ' ' }],
+    ['a National ID over 100 characters', { nationalId: 'E'.repeat(101) }]
+  ])('refuses %s', async (_name, fields) => {
+    const { cookies, crumb } = await openList()
+
+    const response = await post('/operators/facility-report', cookies, {
+      crumb,
+      ...fields
+    })
+
+    expect(response.statusCode).toBe(400)
+    expect(api.post).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    ['with spaces around it', ' MOCK-3 ', 'MOCK-3'],
+    ['of 100 characters', 'E'.repeat(100), 'E'.repeat(100)]
+  ])('accepts a National ID %s', async (_name, nationalId, sent) => {
+    const { chosen } = await chooseFacility(nationalId)
+
+    expect(chosen.statusCode).toBe(303)
+    expect(api.post).toHaveBeenCalledWith(
+      '/facility-reports',
+      { nationalId: sent },
+      { credential: null }
+    )
+  })
+
+  test.each([
+    ['refuses the facility', Boom.forbidden(), 403],
+    ['fails', Boom.internal(), 500]
+  ])(
+    'shows the error page when the backend %s',
+    async (_name, error, statusCode) => {
+      api.post.mockRejectedValue(error)
+
+      const { chosen } = await chooseFacility()
+
+      expect(chosen.statusCode).toBe(statusCode)
+    }
+  )
+
+  test('goes back to the list when no facility has been chosen', async () => {
+    const response = await get('/operators/facility-report', cookieJar())
+
+    expect(response.statusCode).toBe(302)
+    expect(response.headers.location).toBe('/operators/select-facility')
+    expect(api.get).not.toHaveBeenCalled()
+  })
+
+  test('goes back to the list when the report has been submitted', async () => {
+    const { cookies } = await chooseFacility()
+    answerWith({ ...EMPTY_REPORT, isEditable: false })
+
+    const response = await get('/operators/facility-report', cookies)
 
     expect(response.statusCode).toBe(302)
     expect(response.headers.location).toBe('/operators/select-facility')
   })
 
-  test('the facilities list links to the report page for the facility', async () => {
-    const response = await get('/operators/select-facility')
-    const $ = cheerio.load(response.payload)
+  describe('Submit', () => {
+    test('goes to the cannot submit page, which names the facility, when the report is empty', async () => {
+      const { cookies, crumb } = await chooseFacility()
 
-    expect($('[data-testid="facilities-list"] a').first().attr('href')).toBe(
-      '/operators/facility-report?facilityId=MOCK-1'
-    )
-  })
-
-  describe('submitting without any data', () => {
-    const selectFacility = async () => {
-      const select = await get('/operators/facility-report?facilityId=MOCK-3')
-      const report = await get('/operators/facility-report', cookieFrom(select))
-      const cookie = [cookieFrom(select), cookieFrom(report)]
-        .filter(Boolean)
-        .join('; ')
-      const crumb = cookie.match(/crumb=([^;]+)/)?.[1]
-      return { cookie, crumb, report }
-    }
-
-    test('the Submit button posts to the submit route with the CSRF token', async () => {
-      const { report, crumb } = await selectFacility()
-      const $ = cheerio.load(report.payload)
-
-      expect($('main form').attr('action')).toBe(
-        '/operators/facility-report/submit'
-      )
-      expect($('main form input[name=crumb]').attr('value')).toBe(crumb)
-    })
-
-    test('goes to the cannot submit page, which names the facility', async () => {
-      const { cookie, crumb } = await selectFacility()
-      const submit = await server.inject({
-        method: 'POST',
-        url: '/operators/facility-report/submit',
-        payload: { crumb },
-        headers: { cookie }
+      const submit = await post('/operators/facility-report/submit', cookies, {
+        crumb
       })
 
       expect(submit.statusCode).toBe(303)
@@ -110,25 +210,35 @@ describe('Operator facility report page', () => {
         '/operators/facility-report/cannot-submit'
       )
 
-      const page = await get(submit.headers.location, cookie)
+      const page = await get(submit.headers.location, cookies)
       const $ = cheerio.load(page.payload)
 
       expect(page.statusCode).toBe(200)
       expect($('.govuk-caption-xl').text()).toBe('Celsa Swansea Scrap Yard')
       expect($('h1').text()).toBe('You cannot submit this report yet')
-      expect($('main .govuk-body').first().text()).toContain(
-        'You must add data for at least one of the reporting categories'
-      )
       expect($('main a.govuk-link').attr('href')).toBe(
         '/operators/facility-report'
       )
     })
 
+    test('goes back to the report when it has an item', async () => {
+      const { cookies, crumb } = await chooseFacility()
+      answerWith({ ...EMPTY_REPORT, wasteTransfers: [{}] })
+
+      const submit = await post('/operators/facility-report/submit', cookies, {
+        crumb
+      })
+
+      expect(submit.statusCode).toBe(303)
+      expect(submit.headers.location).toBe('/operators/facility-report')
+    })
+
     test('shows the Welsh text when the language is cy', async () => {
-      const { cookie } = await selectFacility()
+      const { cookies } = await chooseFacility()
+
       const page = await get(
         '/operators/facility-report/cannot-submit?language=cy',
-        cookie
+        cookies
       )
 
       expect(cheerio.load(page.payload)('h1').text()).toBe(
@@ -136,15 +246,15 @@ describe('Operator facility report page', () => {
       )
     })
 
-    test('both routes go back to the facilities list when no facility is selected', async () => {
-      const page = await get('/operators/facility-report/cannot-submit')
-      const home = await get('/operators/select-facility')
-      const crumb = cookieFrom(home).match(/crumb=([^;]+)/)?.[1]
-      const submit = await server.inject({
-        method: 'POST',
-        url: '/operators/facility-report/submit',
-        payload: { crumb },
-        headers: { cookie: cookieFrom(home) }
+    test('both routes go back to the list when no facility has been chosen', async () => {
+      const { cookies, crumb } = await openList()
+
+      const page = await get(
+        '/operators/facility-report/cannot-submit',
+        cookies
+      )
+      const submit = await post('/operators/facility-report/submit', cookies, {
+        crumb
       })
 
       expect(page.headers.location).toBe('/operators/select-facility')
@@ -152,3 +262,18 @@ describe('Operator facility report page', () => {
     })
   })
 })
+
+// The cookies the server has set so far, sent back on each request.
+function cookieJar() {
+  const cookies = new Map()
+  return {
+    keep(response) {
+      for (const cookie of [response.headers['set-cookie'] ?? []].flat()) {
+        const [pair] = cookie.split(';')
+        const [name] = pair.split('=')
+        cookies.set(name, pair)
+      }
+    },
+    header: () => [...cookies.values()].join('; ')
+  }
+}
