@@ -8,6 +8,7 @@ import {
   openFacilityReportController,
   submitReportController
 } from './facility-report/controller.js'
+import { startFormController } from './facility-report/start-form.js'
 import { missingFacilityController } from './missing-facility/controller.js'
 import { notResponsibleController } from './not-responsible/controller.js'
 

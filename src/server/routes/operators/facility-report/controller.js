@@ -9,7 +9,7 @@ const REPORT_PATH = '/operators/facility-report'
 const CANNOT_SUBMIT_PATH = `${REPORT_PATH}/cannot-submit`
 
 // The report chosen on the facility list. Its ID stays on the server, never in a URL.
-const SESSION_KEY = 'facilityReport'
+export const SESSION_KEY = 'facilityReport'
 // The backend's names for the report's three lists of items.
 const SECTION_KEYS = [
   'pollutantReleases',
@@ -20,7 +20,6 @@ const SECTION_KEYS = [
 const ADD_HREFS = {
   pollutantReleases: `${REPORT_PATH}/pollutant-release/new`
 }
-
 /**
 The facility list's form: the backend opens the chosen facility's report,
 creating it the first time, and the report page shows it.
@@ -116,7 +115,7 @@ function toViewModel(report, language) {
       title: text(`sections.${key}.title`),
       emptyText: text(`sections.${key}.empty`),
       addText: text('add'),
-      addHref: '#'
+      addHref: ADD_HREFS[key] ?? '#'
     })),
     noDataSummary: text('noDataSummary'),
     noDataText: text('noDataText'),

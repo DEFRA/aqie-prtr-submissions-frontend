@@ -5,17 +5,29 @@ import { api } from '#/server/common/helpers/api-client.js'
 import { assignedFacilities } from '#/server/mocks/assigned-facilities.js'
 
 vi.mock('#/server/common/helpers/api-client.js', () => ({
-  api: { get: vi.fn() }
+  api: { get: vi.fn(), post: vi.fn() }
 }))
 
 const BASE = '/operators/facility-report/pollutant-release'
+const REPORT_ID = '0'.repeat(24)
+const REPORT = {
+  reportingYear: 2025,
+  facilityName: 'Celsa Swansea Scrap Yard',
+  isEditable: true,
+  pollutantReleases: [],
+  pollutantTransfers: [],
+  wasteTransfers: []
+}
 
 describe('pollutant release form journey', () => {
   let server
   let cookies = {}
 
   beforeAll(async () => {
-    api.get.mockResolvedValue(assignedFacilities)
+    api.get.mockImplementation(async (path) =>
+      path === '/assigned-facilities' ? assignedFacilities : REPORT
+    )
+    api.post.mockResolvedValue({ reportId: REPORT_ID })
     server = await createServer()
     await server.initialize()
   })
@@ -49,8 +61,11 @@ describe('pollutant release form journey', () => {
   const post = (url, fields) =>
     send('POST', url, { crumb: cookies.crumb, ...fields })
 
-  const selectFacility = () =>
-    send('GET', '/operators/facility-report?facilityId=MOCK-3')
+  // Chooses a facility on the list, as the browser does: its form posts the National ID.
+  async function selectFacility() {
+    await send('GET', '/operators/select-facility')
+    return post('/operators/facility-report', { nationalId: 'MOCK-3' })
+  }
 
   test('goes back to the facilities list when no facility is chosen', async () => {
     cookies = {}
