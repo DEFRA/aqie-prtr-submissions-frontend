@@ -51,7 +51,7 @@ describe('loadFormDefinition', () => {
     const list = lists.find(({ name }) => name === 'JTUkEd')
 
     expect(getListItems).toHaveBeenCalledWith('pollutants')
-    expect(list.items).toHaveLength(61)
+    expect(list.items).toHaveLength(3)
     expect(list).not.toHaveProperty('source')
   })
 
@@ -72,7 +72,7 @@ describe('loadFormDefinition', () => {
     ).rejects.toThrow('No value for [[releaseType]]')
   })
 
-  test('uses English plus --CY for Welsh until real Welsh exists', async () => {
+  test('takes the Welsh from the cy/ files', async () => {
     const { metadata } = await loadFormDefinition(dir, options)
     const titles = Object.values(metadata.translations.cy.components).map(
       (component) => component.title
@@ -103,7 +103,7 @@ describe('loadFormDefinition', () => {
     }
   })
 
-  test('real Welsh from a cy/ page file replaces only what it provides', async () => {
+  test('a cy/ page file gives the Welsh for the page', async () => {
     const page = JSON.parse(await readFile(path.join(dir, 'pages', PAGE_FILE)))
     const questionId = page.components[0].id
     await mkdir(path.join(dir, 'cy'), { recursive: true })
@@ -118,8 +118,6 @@ describe('loadFormDefinition', () => {
       .translations
 
     expect(cy.components[questionId].title).toBe('Pa fath o ryddhad oedd e?')
-    expect(cy.listItems).toBeDefined()
-    expect(Object.values(cy.listItems)[0].text).toMatch(/--CY$/)
   })
 
   test('passes on an error reading the cy/ folder other than it being missing', async () => {
@@ -134,6 +132,6 @@ describe('loadFormDefinition', () => {
 
     const { metadata } = await loadFormDefinition(dir, options)
 
-    expect(Object.keys(metadata.translations.cy.components)).not.toHaveLength(0)
+    expect(metadata.translations.cy).toEqual({})
   })
 })
