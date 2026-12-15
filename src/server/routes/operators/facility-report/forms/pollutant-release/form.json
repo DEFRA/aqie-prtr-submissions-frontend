@@ -3,69 +3,10 @@
   "engine": "V2",
   "schema": 2,
   "sections": [],
-  "options": { "showReferenceNumber": false, "disableUserFeedback": true },
-  "conditions": [
-    {
-      "items": [
-        {
-          "id": "4b18bf7c-15a6-422b-a510-15d353826f9a",
-          "componentId": "c0b67c9f-4d19-4368-81fd-763ce9c130ed",
-          "operator": "is",
-          "value": true,
-          "type": "BooleanValue"
-        }
-      ],
-      "displayName": "yes-accidental",
-      "id": "1601c303-c402-4a72-be9b-ecb83be1bf27"
-    },
-    {
-      "items": [
-        {
-          "id": "3993e083-7798-4f9a-ae61-dd98e530efeb",
-          "componentId": "33f40b24-4779-487a-86a9-6a5e6418e715",
-          "operator": "is",
-          "value": {
-            "itemId": ["6609acd7-7f8d-462d-a9d6-c7f9d22f810d"],
-            "listId": "a50353da-1688-4ec3-a1e7-6937692cd236"
-          },
-          "type": "ListItemRef"
-        }
-      ],
-      "displayName": "measured-selected",
-      "id": "9b64dc64-cb4d-4270-a6f4-45d90d20cc0d"
-    },
-    {
-      "items": [
-        {
-          "id": "8f7b3026-e1a6-477a-a729-e46a20355db4",
-          "componentId": "33f40b24-4779-487a-86a9-6a5e6418e715",
-          "operator": "is",
-          "value": {
-            "itemId": ["f06d1c4a-f54b-4085-8270-4c383e0cd2b5"],
-            "listId": "a50353da-1688-4ec3-a1e7-6937692cd236"
-          },
-          "type": "ListItemRef"
-        }
-      ],
-      "displayName": "calculated-selected",
-      "id": "eee78bc3-f498-4179-a6d4-f3f582824d66"
-    },
-    {
-      "items": [
-        {
-          "id": "32941133-8395-44ce-a08e-ac386bfc7e5e",
-          "componentId": "c0b67c9f-4d19-4368-81fd-763ce9c130ed",
-          "operator": "is",
-          "value": {
-            "itemId": ["fac2b756-038b-47df-b50e-ad1c5efbba25"],
-            "listId": "dba7335f-e926-439c-b365-3ebf56d16d75"
-          },
-          "type": "ListItemRef"
-        }
-      ],
-      "displayName": "yes-accidental2",
-      "id": "e34e24ea-9d25-441a-98bf-caebc1576ba2"
-    }
-  ],
-  "startPage": "/check-answers"
+  "options": {
+    "showReferenceNumber": false,
+    "disableUserFeedback": true
+  },
+  "conditions": [],
+  "startPage": "/select-pollutant"
 }

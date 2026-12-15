@@ -21,7 +21,6 @@ vi.mock('#/server/common/helpers/api-client.js', () => ({
 const BASE = '/operators/facility-report/pollutant-release'
 const SELECT_TYPE = `${BASE}/select-type`
 const REPORT_ID = '0'.repeat(24)
-const ENTRY_URL = `/facility-reports/${REPORT_ID}/entries/pollutant-release`
 const REPORT = {
   reportingYear: 2025,
   facilityName: 'Celsa Swansea Scrap Yard',
@@ -95,35 +94,6 @@ describe('pollutant release form journey', () => {
   }
 
   const firstOption = ($, selector) => $(selector).first().attr('value')
-
-  const entryCalls = () =>
-    api.post.mock.calls.filter(([url]) => url.includes('/entries/'))
-
-  // Answers every air page, up to the check answers page.
-  async function walkAir() {
-    const url = (name) => `${BASE}/air/${name}`
-    await post(url('select-pollutant'), {
-      pollutant: firstOption(
-        await page(url('select-pollutant')),
-        'select option[value!=""]'
-      )
-    })
-    const amount = await page(url('amount'))
-    await post(url('amount'), {
-      totalAmount: '10',
-      hasAccidentalRelease: amount('input[name=hasAccidentalRelease]')
-        .last()
-        .attr('value')
-    })
-    const source = await page(url('data-source'))
-    await post(url('data-source'), {
-      dataSource: firstOption(source, 'input[name=dataSource]')
-    })
-    const method = await page(url('measurement-method'))
-    await post(url('measurement-method'), {
-      measurementMethod: firstOption(method, 'input[name=measurementMethod]')
-    })
-  }
 
   describe('choosing the type of release', () => {
     test('goes back to the facilities list when no facility is chosen', async () => {
@@ -232,96 +202,6 @@ describe('pollutant release form journey', () => {
       )
     })
 
-    test('walks the pages, saves the entry only when the answers are submitted, and returns to the report', async () => {
-      const chosen = await startWith('air')
-
-      const pollutantUrl = `${BASE}/air/select-pollutant`
-      await get(chosen.headers.location)
-      const pollutantPage = await page(pollutantUrl)
-      expect(pollutantPage('h1').text()).toContain(
-        'Which pollutant was released to air?'
-      )
-      const pollutant = firstOption(pollutantPage, 'select option[value!=""]')
-      const afterPollutant = await post(pollutantUrl, { pollutant })
-      expect(afterPollutant.headers.location).toBe(`${BASE}/air/amount`)
-
-      const amountPage = await page(`${BASE}/air/amount`)
-      expect(amountPage('h1').text()).toContain(`${pollutant} released to air`)
-      expect(amountPage('title').text()).toContain(
-        `${pollutant} released to air`
-      )
-      const no = amountPage('input[name=hasAccidentalRelease]')
-        .last()
-        .attr('value')
-      const afterAmount = await post(`${BASE}/air/amount`, {
-        totalAmount: '200000.7',
-        hasAccidentalRelease: no
-      })
-      expect(afterAmount.headers.location).toBe(`${BASE}/air/data-source`)
-
-      const sourcePage = await page(`${BASE}/air/data-source`)
-      const measured = firstOption(sourcePage, 'input[name=dataSource]')
-      const afterSource = await post(`${BASE}/air/data-source`, {
-        dataSource: measured
-      })
-      expect(afterSource.headers.location).toBe(
-        `${BASE}/air/measurement-method`
-      )
-
-      const methodPage = await page(`${BASE}/air/measurement-method`)
-      const method = firstOption(methodPage, 'input[name=measurementMethod]')
-      const afterMethod = await post(`${BASE}/air/measurement-method`, {
-        measurementMethod: method
-      })
-      expect(afterMethod.headers.location).toBe(`${BASE}/air/check-answers`)
-      expect(entryCalls()).toHaveLength(0)
-
-      const summary = await get(`${BASE}/air/check-answers`)
-      expect(summary.statusCode).toBe(statusCodes.ok)
-      expect(cheerio.load(summary.payload)('.govuk-caption-l').text()).toBe(
-        'Celsa Swansea Scrap Yard'
-      )
-
-      const submitted = await post(`${BASE}/air/check-answers`, {})
-      expect(submitted.statusCode).toBe(statusCodes.seeOther)
-      expect(entryCalls()).toEqual([
-        [
-          ENTRY_URL,
-          {
-            form: 'air',
-            answers: {
-              pollutant,
-              totalAmount: 200000.7,
-              hasAccidentalRelease: 'No',
-              dataSource: measured,
-              measurementMethod: method
-            }
-          },
-          expect.anything()
-        ]
-      ])
-      expect((await get(submitted.headers.location)).headers.location).toBe(
-        '/operators/facility-report'
-      )
-    })
-
-    test('changing an answer from check answers returns to check answers', async () => {
-      await startWith('air')
-      await walkAir()
-      const summaryUrl = `${BASE}/air/summary`
-
-      const changed = await post(
-        `${BASE}/air/amount?returnUrl=${encodeURIComponent(summaryUrl)}`,
-        { totalAmount: '99', hasAccidentalRelease: 'No' }
-      )
-      const back = await get(changed.headers.location)
-
-      expect(changed.headers.location).toBe(summaryUrl)
-      expect(back.headers.location).toBe(`${BASE}/air/check-answers`)
-      const summary = await page(back.headers.location)
-      expect(summary('main').text()).toContain('99')
-    })
-
     test("asks the backend for the pollutants of this report and type once for the person's session", async () => {
       await startWith('air')
       const pollutantUrl = `${BASE}/air/select-pollutant`
@@ -341,55 +221,6 @@ describe('pollutant release form journey', () => {
         ]
       ])
     })
-
-    test('later pages go back to the previous page, not to the type page', async () => {
-      await startWith('air')
-      const pollutantUrl = `${BASE}/air/select-pollutant`
-      const pollutantPage = await page(pollutantUrl)
-      await post(pollutantUrl, {
-        pollutant: firstOption(pollutantPage, 'select option[value!=""]')
-      })
-
-      const $ = await page(`${BASE}/air/amount`)
-
-      expect($('.govuk-back-link').attr('href')).toBe(pollutantUrl)
-    })
-
-    test('asks how much was accidental when some was, using the earlier answers', async () => {
-      await startWith('air')
-      const pollutantUrl = `${BASE}/air/select-pollutant`
-      const pollutantPage = await page(pollutantUrl)
-      const pollutant = firstOption(pollutantPage, 'select option[value!=""]')
-      await post(pollutantUrl, { pollutant })
-      const amountPage = await page(`${BASE}/air/amount`)
-      const yes = amountPage('input[name=hasAccidentalRelease]')
-        .first()
-        .attr('value')
-
-      const afterAmount = await post(`${BASE}/air/amount`, {
-        totalAmount: '10',
-        hasAccidentalRelease: yes
-      })
-      const accidental = await page(afterAmount.headers.location)
-
-      expect(afterAmount.headers.location).toBe(`${BASE}/air/accidental-amount`)
-      expect(accidental('h1').text()).toContain(
-        'How much of the total was released accidentally?'
-      )
-      expect(accidental('.govuk-hint').text()).toContain(
-        `You entered a total amount of 10kg of ${pollutant.charAt(0).toLowerCase()}${pollutant.slice(1)} released to air`
-      )
-    })
-
-    test('shows an error rather than carrying on when the backend refuses the entry', async () => {
-      await startWith('air')
-      await walkAir()
-      api.post.mockRejectedValue(new Error('Backend API POST failed with 400'))
-
-      const response = await post(`${BASE}/air/check-answers`, {})
-
-      expect(response.statusCode).toBe(statusCodes.internalServerError)
-    })
   })
 
   describe('a water release', () => {
@@ -397,17 +228,8 @@ describe('pollutant release form journey', () => {
       await startWith('water')
       const pollutantUrl = `${BASE}/water/select-pollutant`
       const pollutantPage = await page(pollutantUrl)
-      const pollutant = firstOption(pollutantPage, 'select option[value!=""]')
-
       expect(pollutantPage('h1').text()).toContain(
         'Which pollutant was released to water?'
-      )
-
-      await post(pollutantUrl, { pollutant })
-      const amountPage = await page(`${BASE}/water/amount`)
-
-      expect(amountPage('h1').text()).toContain(
-        `${pollutant} released to water`
       )
     })
   })

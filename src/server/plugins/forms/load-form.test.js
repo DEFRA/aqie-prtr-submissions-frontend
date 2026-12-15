@@ -35,15 +35,9 @@ describe('loadFormDefinition', () => {
     const definition = await loadFormDefinition(dir, options)
 
     expect(definition.pages.map((page) => page.path)).toEqual([
-      '/select-pollutant',
-      '/amount',
-      '/accidental-amount',
-      '/data-source',
-      '/measurement-method',
-      '/calculation-method',
-      '/check-answers'
+      '/select-pollutant'
     ])
-    expect(definition.lists).toHaveLength(5)
+    expect(definition.lists).toHaveLength(1)
   })
 
   test('fills a list with a source from the backend and drops the source', async () => {

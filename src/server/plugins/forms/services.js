@@ -2,9 +2,7 @@ import path from 'node:path'
 import Boom from '@hapi/boom'
 import { config } from '#/config/config.js'
 import { SESSION_KEY } from '#/server/routes/operators/facility-report/chosen-report.js'
-import { saveEntry, toAnswers } from './entry-service.js'
 import { fetchPollutantItems, listKey } from './pollutant-lists.js'
-import { findJourneyOfPath } from './journeys.js'
 import { loadFormDefinition } from './load-form.js'
 import { currentRequest } from './request-context.js'
 
@@ -18,7 +16,7 @@ const stamp = {
 }
 
 // The forms engine only submits a live form when it has a notification email,
-// but nothing is emailed: outputService below saves the entry instead.
+// but nothing is emailed: outputService below does nothing.
 const metadata = {
   organisation: 'Defra',
   teamName: 'PRTR',
@@ -131,16 +129,6 @@ export const formSubmissionService = {
   })
 }
 
-// The engine calls this when the check answers page is submitted, in place
-// of sending an email. It saves the entry into the facility's report. Only the
-// answers to the pages the person went through are sent.
 export const outputService = {
-  submit: async (context, request) => {
-    await saveEntry({
-      reportId: request.yar.get(SESSION_KEY)?.reportId,
-      journey: findJourneyOfPath(request.path).name,
-      form: request.params.slug,
-      answers: toAnswers(context.relevantState)
-    })
-  }
+  submit: async () => {}
 }

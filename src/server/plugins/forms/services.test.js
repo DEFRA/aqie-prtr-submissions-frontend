@@ -5,17 +5,12 @@ import {
   outputService
 } from './services.js'
 import { loadFormDefinition } from './load-form.js'
-import { saveEntry } from './entry-service.js'
 import { fetchPollutantItems, toListItems } from './pollutant-lists.js'
 
 vi.mock('./load-form.js', () => ({ loadFormDefinition: vi.fn() }))
 vi.mock('./pollutant-lists.js', async (importOriginal) => ({
   ...(await importOriginal()),
   fetchPollutantItems: vi.fn()
-}))
-vi.mock('./entry-service.js', async (importOriginal) => ({
-  ...(await importOriginal()),
-  saveEntry: vi.fn()
 }))
 
 const journey = {
@@ -184,23 +179,7 @@ describe('the submission and output services', () => {
     })
   })
 
-  test('saves the entry of the journey and form being submitted, with the answers on the pages gone through', async () => {
-    const request = {
-      path: '/operators/facility-report/pollutant-release/air/check-answers',
-      params: { slug: 'air' },
-      yar: { get: vi.fn(() => ({ reportId: 'r1' })) }
-    }
-    const context = {
-      relevantState: { pollutant: 'Methane', $$__referenceNumber: 'ref' }
-    }
-
-    await outputService.submit(context, request)
-
-    expect(saveEntry).toHaveBeenCalledWith({
-      reportId: 'r1',
-      journey: 'pollutant-release',
-      form: 'air',
-      answers: { pollutant: 'Methane' }
-    })
+  test('the output service does nothing yet', async () => {
+    await expect(outputService.submit()).resolves.toBeUndefined()
   })
 })
