@@ -2,16 +2,14 @@ import Joi from 'joi'
 
 import { modules } from '#/config/modules.js'
 import { facilitiesController } from './facilities/controller.js'
-import {
-  cannotSubmitController,
-  facilityReportController,
-  openFacilityReportController,
-  submitReportController
-} from './facility-report/controller.js'
+import { cannotSubmitController } from './facility-report/cannot-submit/controller.js'
+import { facilityReportController } from './facility-report/controller.js'
+import { openFacilityReportController } from './facility-report/open-report/controller.js'
 import {
   selectReleaseTypeController,
   submitReleaseTypeController
-} from './facility-report/select-release-type.js'
+} from './facility-report/select-release-type/controller.js'
+import { submitReportController } from './facility-report/submit-report/controller.js'
 import { missingFacilityController } from './missing-facility/controller.js'
 import { notResponsibleController } from './not-responsible/controller.js'
 

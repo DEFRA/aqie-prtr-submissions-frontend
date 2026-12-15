@@ -5,10 +5,9 @@ import {
   journeyPath,
   REPORT_PATH
 } from '#/server/plugins/forms/journeys.js'
-import { getChosenReport } from './controller.js'
+import { FACILITIES_PATH, getChosenReport } from '../chosen-report.js'
 
-const TEXT = 'operators.facility-report.selectReleaseType'
-const FACILITIES_PATH = '/operators/select-facility'
+const TEXT = 'operators.facility-report.select-release-type'
 const journey = findJourney('pollutant-release')
 
 function renderPage(request, h, { report, error }) {
@@ -16,7 +15,7 @@ function renderPage(request, h, { report, error }) {
   const text = (key) => translate(language, `${TEXT}.${key}`)
   const errorMessage = error && text('error')
 
-  return h.view('operators/facility-report/select-release-type', {
+  return h.view('operators/facility-report/select-release-type/index', {
     pageTitle: text('title'),
     facilityName: report.facilityName,
     backLink: { href: REPORT_PATH },

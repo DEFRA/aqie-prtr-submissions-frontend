@@ -6,8 +6,7 @@ import { DEFAULT_LANG, translate } from '#/server/common/helpers/i18n.js'
 import {
   FACILITY_NAME_KEY,
   SESSION_KEY
-} from '#/server/routes/operators/facility-report/controller.js'
-import { DraftCacheService } from './draft-cache-service.js'
+} from '#/server/routes/operators/facility-report/chosen-report.js'
 import {
   REPORT_PATH,
   findJourneyOfPath,
@@ -66,13 +65,11 @@ function onRequest(request, h) {
 }
 
 // One registration of the forms engine for each journey, each under its own
-// URL prefix. They share one cache, which saves every page to the backend.
-export function createForms(server) {
+// URL prefix. They share the session cache, which holds the answers until a
+// journey's check answers page is submitted and saves the entry.
+export function createForms() {
   const root = config.get('root')
-  const cache = new DraftCacheService({
-    server,
-    cacheName: config.get('session.cache.name')
-  })
+  const cache = config.get('session.cache.name')
 
   return journeys.map((journey) => ({
     plugin: formsEngine,

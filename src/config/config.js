@@ -248,12 +248,6 @@ export const config = convict({
       format: 'nat',
       default: 10000,
       env: 'BACKEND_API_TIMEOUT'
-    },
-    mockEnabled: {
-      doc: 'Return dummy data instead of calling the backend API until the endpoints are defined',
-      format: Boolean,
-      default: true,
-      env: 'BACKEND_API_MOCK_ENABLED'
     }
   },
   accessStub: {

@@ -8,23 +8,29 @@ export const REPORT_PATH = '/operators/facility-report'
 export const journeys = [
   {
     name: 'pollutant-release',
+    // The backend's name for the report section whose pollutants the journey
+    // offers, and for each form the medium it asks for.
+    pollutantSection: 'pollutant-releases',
     forms: [
       {
         id: '3c1b5e0e-6a53-4f0a-9d6c-4f2a7a1b8c01',
         slug: 'air',
         title: 'Add a pollutant release to air',
+        mediumCode: 'AIR',
         variables: { releaseType: 'air' }
       },
       {
         id: '3c1b5e0e-6a53-4f0a-9d6c-4f2a7a1b8c02',
         slug: 'water',
         title: 'Add a pollutant release to water',
+        mediumCode: 'WATER',
         variables: { releaseType: 'water' }
       },
       {
         id: '3c1b5e0e-6a53-4f0a-9d6c-4f2a7a1b8c03',
         slug: 'land',
         title: 'Add a pollutant release to land',
+        mediumCode: 'LAND',
         variables: { releaseType: 'land' }
       }
     ]

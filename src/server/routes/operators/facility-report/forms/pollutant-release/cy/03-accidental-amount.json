@@ -1,7 +1,7 @@
 {
   "components": {
     "7d2c9a10-5b1e-4c55-9a7e-2f0f6b8e3a41": {
-      "content": "<p class=\"govuk-hint\">You entered a total amount of {{ WReiuv }}kg of {{ KvHONC | slice: 0, 1 | downcase }}{{ KvHONC | slice: 1, 200 }} released to [[releaseType]] --CY</p>",
+      "content": "<p class=\"govuk-hint\">You entered a total amount of {{ totalAmount }}kg of {{ pollutant | slice: 0, 1 | downcase }}{{ pollutant | slice: 1, 200 }} released to [[releaseType]] --CY</p>",
       "title": "Total amount entered --CY"
     },
     "6dc0b9eb-2c0f-4879-87c4-3dd692d8c2f0": {

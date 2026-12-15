@@ -11,16 +11,17 @@ import * as cheerio from 'cheerio'
 import { createServer } from '#/server/server.js'
 import { api } from '#/server/common/helpers/api-client.js'
 import { assignedFacilities } from '#/server/mocks/assigned-facilities.js'
+import { pollutants } from './fixtures/pollutants.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 
 vi.mock('#/server/common/helpers/api-client.js', () => ({
-  api: { get: vi.fn(), post: vi.fn(), put: vi.fn() }
+  api: { get: vi.fn(), post: vi.fn() }
 }))
 
 const BASE = '/operators/facility-report/pollutant-release'
 const SELECT_TYPE = `${BASE}/select-type`
-const SAVE_URL = '/draft-facility-reports/MOCK-3/pollutant-release'
 const REPORT_ID = '0'.repeat(24)
+const ENTRY_URL = `/facility-reports/${REPORT_ID}/entries/pollutant-release`
 const REPORT = {
   reportingYear: 2025,
   facilityName: 'Celsa Swansea Scrap Yard',
@@ -40,11 +41,12 @@ describe('pollutant release form journey', () => {
   })
 
   beforeEach(() => {
-    api.get.mockImplementation(async (path) =>
-      path === '/assigned-facilities' ? assignedFacilities : REPORT
-    )
+    vi.clearAllMocks()
+    api.get.mockImplementation(async (path) => {
+      if (path === '/assigned-facilities') return assignedFacilities
+      return path.startsWith('/pollutants') ? pollutants : REPORT
+    })
     api.post.mockResolvedValue({ reportId: REPORT_ID })
-    api.put.mockResolvedValue({})
   })
 
   afterAll(async () => {
@@ -93,6 +95,35 @@ describe('pollutant release form journey', () => {
   }
 
   const firstOption = ($, selector) => $(selector).first().attr('value')
+
+  const entryCalls = () =>
+    api.post.mock.calls.filter(([url]) => url.includes('/entries/'))
+
+  // Answers every air page, up to the check answers page.
+  async function walkAir() {
+    const url = (name) => `${BASE}/air/${name}`
+    await post(url('select-pollutant'), {
+      pollutant: firstOption(
+        await page(url('select-pollutant')),
+        'select option[value!=""]'
+      )
+    })
+    const amount = await page(url('amount'))
+    await post(url('amount'), {
+      totalAmount: '10',
+      hasAccidentalRelease: amount('input[name=hasAccidentalRelease]')
+        .last()
+        .attr('value')
+    })
+    const source = await page(url('data-source'))
+    await post(url('data-source'), {
+      dataSource: firstOption(source, 'input[name=dataSource]')
+    })
+    const method = await page(url('measurement-method'))
+    await post(url('measurement-method'), {
+      measurementMethod: firstOption(method, 'input[name=measurementMethod]')
+    })
+  }
 
   describe('choosing the type of release', () => {
     test('goes back to the facilities list when no facility is chosen', async () => {
@@ -201,9 +232,8 @@ describe('pollutant release form journey', () => {
       )
     })
 
-    test('walks the pages, saving each one to the backend, and returns to the report on submit', async () => {
+    test('walks the pages, saves the entry only when the answers are submitted, and returns to the report', async () => {
       const chosen = await startWith('air')
-      expect(api.put).not.toHaveBeenCalled()
 
       const pollutantUrl = `${BASE}/air/select-pollutant`
       await get(chosen.headers.location)
@@ -212,50 +242,39 @@ describe('pollutant release form journey', () => {
         'Which pollutant was released to air?'
       )
       const pollutant = firstOption(pollutantPage, 'select option[value!=""]')
-      const afterPollutant = await post(pollutantUrl, { KvHONC: pollutant })
+      const afterPollutant = await post(pollutantUrl, { pollutant })
       expect(afterPollutant.headers.location).toBe(`${BASE}/air/amount`)
-      expect(api.put).toHaveBeenLastCalledWith(
-        `${SAVE_URL}/air`,
-        { page: 'select-pollutant', answers: { KvHONC: pollutant } },
-        expect.anything()
-      )
 
       const amountPage = await page(`${BASE}/air/amount`)
       expect(amountPage('h1').text()).toContain(`${pollutant} released to air`)
       expect(amountPage('title').text()).toContain(
         `${pollutant} released to air`
       )
-      const no = amountPage('input[name=jANjxX]').last().attr('value')
+      const no = amountPage('input[name=hasAccidentalRelease]')
+        .last()
+        .attr('value')
       const afterAmount = await post(`${BASE}/air/amount`, {
-        WReiuv: '200000.7',
-        jANjxX: no
+        totalAmount: '200000.7',
+        hasAccidentalRelease: no
       })
       expect(afterAmount.headers.location).toBe(`${BASE}/air/data-source`)
-      expect(api.put).toHaveBeenLastCalledWith(
-        `${SAVE_URL}/air`,
-        {
-          page: 'amount',
-          answers: { KvHONC: pollutant, WReiuv: 200000.7, jANjxX: 'No' }
-        },
-        expect.anything()
-      )
 
       const sourcePage = await page(`${BASE}/air/data-source`)
-      const measured = firstOption(sourcePage, 'input[name=rhYwvG]')
+      const measured = firstOption(sourcePage, 'input[name=dataSource]')
       const afterSource = await post(`${BASE}/air/data-source`, {
-        rhYwvG: measured
+        dataSource: measured
       })
       expect(afterSource.headers.location).toBe(
         `${BASE}/air/measurement-method`
       )
 
       const methodPage = await page(`${BASE}/air/measurement-method`)
+      const method = firstOption(methodPage, 'input[name=measurementMethod]')
       const afterMethod = await post(`${BASE}/air/measurement-method`, {
-        XuRWLk: firstOption(methodPage, 'input[name=XuRWLk]')
+        measurementMethod: method
       })
       expect(afterMethod.headers.location).toBe(`${BASE}/air/check-answers`)
-      expect(api.put).toHaveBeenCalledTimes(4)
-      expect(api.put.mock.lastCall[1].page).toBe('measurement-method')
+      expect(entryCalls()).toHaveLength(0)
 
       const summary = await get(`${BASE}/air/check-answers`)
       expect(summary.statusCode).toBe(statusCodes.ok)
@@ -265,9 +284,62 @@ describe('pollutant release form journey', () => {
 
       const submitted = await post(`${BASE}/air/check-answers`, {})
       expect(submitted.statusCode).toBe(statusCodes.seeOther)
+      expect(entryCalls()).toEqual([
+        [
+          ENTRY_URL,
+          {
+            form: 'air',
+            answers: {
+              pollutant,
+              totalAmount: 200000.7,
+              hasAccidentalRelease: 'No',
+              dataSource: measured,
+              measurementMethod: method
+            }
+          },
+          expect.anything()
+        ]
+      ])
       expect((await get(submitted.headers.location)).headers.location).toBe(
         '/operators/facility-report'
       )
+    })
+
+    test('changing an answer from check answers returns to check answers', async () => {
+      await startWith('air')
+      await walkAir()
+      const summaryUrl = `${BASE}/air/summary`
+
+      const changed = await post(
+        `${BASE}/air/amount?returnUrl=${encodeURIComponent(summaryUrl)}`,
+        { totalAmount: '99', hasAccidentalRelease: 'No' }
+      )
+      const back = await get(changed.headers.location)
+
+      expect(changed.headers.location).toBe(summaryUrl)
+      expect(back.headers.location).toBe(`${BASE}/air/check-answers`)
+      const summary = await page(back.headers.location)
+      expect(summary('main').text()).toContain('99')
+    })
+
+    test("asks the backend for the pollutants of this report and type once for the person's session", async () => {
+      await startWith('air')
+      const pollutantUrl = `${BASE}/air/select-pollutant`
+      const pollutantPage = await page(pollutantUrl)
+      await post(pollutantUrl, {
+        pollutant: firstOption(pollutantPage, 'select option[value!=""]')
+      })
+      await page(`${BASE}/air/amount`)
+
+      const asked = api.get.mock.calls.filter(([url]) =>
+        url.startsWith('/pollutants')
+      )
+      expect(asked).toEqual([
+        [
+          `/pollutants?reportId=${REPORT_ID}&section=pollutant-releases&mediumCode=AIR`,
+          expect.anything()
+        ]
+      ])
     })
 
     test('later pages go back to the previous page, not to the type page', async () => {
@@ -275,7 +347,7 @@ describe('pollutant release form journey', () => {
       const pollutantUrl = `${BASE}/air/select-pollutant`
       const pollutantPage = await page(pollutantUrl)
       await post(pollutantUrl, {
-        KvHONC: firstOption(pollutantPage, 'select option[value!=""]')
+        pollutant: firstOption(pollutantPage, 'select option[value!=""]')
       })
 
       const $ = await page(`${BASE}/air/amount`)
@@ -288,13 +360,15 @@ describe('pollutant release form journey', () => {
       const pollutantUrl = `${BASE}/air/select-pollutant`
       const pollutantPage = await page(pollutantUrl)
       const pollutant = firstOption(pollutantPage, 'select option[value!=""]')
-      await post(pollutantUrl, { KvHONC: pollutant })
+      await post(pollutantUrl, { pollutant })
       const amountPage = await page(`${BASE}/air/amount`)
-      const yes = amountPage('input[name=jANjxX]').first().attr('value')
+      const yes = amountPage('input[name=hasAccidentalRelease]')
+        .first()
+        .attr('value')
 
       const afterAmount = await post(`${BASE}/air/amount`, {
-        WReiuv: '10',
-        jANjxX: yes
+        totalAmount: '10',
+        hasAccidentalRelease: yes
       })
       const accidental = await page(afterAmount.headers.location)
 
@@ -307,41 +381,19 @@ describe('pollutant release form journey', () => {
       )
     })
 
-    test('does not save a page that is only shown', async () => {
+    test('shows an error rather than carrying on when the backend refuses the entry', async () => {
       await startWith('air')
-      api.put.mockClear()
+      await walkAir()
+      api.post.mockRejectedValue(new Error('Backend API POST failed with 400'))
 
-      await get(`${BASE}/air/select-pollutant`)
-
-      expect(api.put).not.toHaveBeenCalled()
-    })
-
-    test('does not save a page that fails validation', async () => {
-      await startWith('air')
-      await get(`${BASE}/air/select-pollutant`)
-      api.put.mockClear()
-
-      const response = await post(`${BASE}/air/select-pollutant`, {})
-
-      expect(response.statusCode).toBe(statusCodes.ok)
-      expect(api.put).not.toHaveBeenCalled()
-    })
-
-    test('shows an error rather than carrying on when the backend refuses the save', async () => {
-      await startWith('air')
-      const pollutantPage = await page(`${BASE}/air/select-pollutant`)
-      api.put.mockRejectedValue(new Error('Backend API PUT failed with 409'))
-
-      const response = await post(`${BASE}/air/select-pollutant`, {
-        KvHONC: firstOption(pollutantPage, 'select option[value!=""]')
-      })
+      const response = await post(`${BASE}/air/check-answers`, {})
 
       expect(response.statusCode).toBe(statusCodes.internalServerError)
     })
   })
 
   describe('a water release', () => {
-    test('uses water in the headings and saves to the water form', async () => {
+    test('uses water in the headings', async () => {
       await startWith('water')
       const pollutantUrl = `${BASE}/water/select-pollutant`
       const pollutantPage = await page(pollutantUrl)
@@ -351,16 +403,11 @@ describe('pollutant release form journey', () => {
         'Which pollutant was released to water?'
       )
 
-      await post(pollutantUrl, { KvHONC: pollutant })
+      await post(pollutantUrl, { pollutant })
       const amountPage = await page(`${BASE}/water/amount`)
 
       expect(amountPage('h1').text()).toContain(
         `${pollutant} released to water`
-      )
-      expect(api.put).toHaveBeenLastCalledWith(
-        `${SAVE_URL}/water`,
-        { page: 'select-pollutant', answers: { KvHONC: pollutant } },
-        expect.anything()
       )
     })
   })
@@ -370,7 +417,7 @@ describe('pollutant release form journey', () => {
     const pollutantUrl = `${BASE}/air/select-pollutant`
     const pollutantPage = await page(pollutantUrl)
     await post(pollutantUrl, {
-      KvHONC: firstOption(pollutantPage, 'select option[value!=""]')
+      pollutant: firstOption(pollutantPage, 'select option[value!=""]')
     })
 
     await post(SELECT_TYPE, { releaseType: 'air' })

@@ -1,14 +1,14 @@
 {
-  "title": "{{ KvHONC }} released to [[releaseType]]",
+  "title": "{{ pollutant }} released to [[releaseType]]",
   "path": "/amount",
   "components": [
     {
       "type": "NumberField",
       "title": "What was the total amount released?",
-      "name": "WReiuv",
+      "name": "totalAmount",
       "shortDescription": "Amount released",
       "hint": "",
-      "errorDescription": "the total amount released",
+      "errorDescription": "the total amount released bbbbb",
       "options": {
         "required": true,
         "classes": "govuk-input--width-10",
@@ -21,7 +21,7 @@
     {
       "type": "RadiosField",
       "title": "Was any of the total amount released accidentally?",
-      "name": "jANjxX",
+      "name": "hasAccidentalRelease",
       "shortDescription": "Was any of the amount released accidentally?",
       "hint": "",
       "list": "dba7335f-e926-439c-b365-3ebf56d16d75",

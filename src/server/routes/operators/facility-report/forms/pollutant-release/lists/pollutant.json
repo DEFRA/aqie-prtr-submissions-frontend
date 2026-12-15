@@ -1,7 +1,7 @@
 {
   "name": "JTUkEd",
-  "title": "List for question KvHONC",
+  "title": "List for question pollutant",
   "type": "string",
   "id": "a4b2ee34-fb84-4bb3-ac02-3fe8d8b88844",
-  "source": "/pollutants?releaseType=[[releaseType]]"
+  "source": "pollutants"
 }

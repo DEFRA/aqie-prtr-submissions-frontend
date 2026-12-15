@@ -1,7 +1,7 @@
 {
   "components": {
     "33f40b24-4779-487a-86a9-6a5e6418e715": {
-      "title": "How did you get the data for {{ KvHONC | slice: 0, 1 | downcase }}{{ KvHONC | slice: 1, 200 }} releases to [[releaseType]]? --CY",
+      "title": "How did you get the data for {{ pollutant | slice: 0, 1 | downcase }}{{ pollutant | slice: 1, 200 }} releases to [[releaseType]]? --CY",
       "shortDescription": "How did you get the data? --CY"
     }
   },

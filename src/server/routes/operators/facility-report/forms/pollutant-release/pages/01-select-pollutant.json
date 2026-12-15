@@ -5,7 +5,7 @@
     {
       "type": "AutocompleteField",
       "title": "Which pollutant was released to [[releaseType]]?",
-      "name": "KvHONC",
+      "name": "pollutant",
       "shortDescription": "Name of pollutant",
       "hint": "Report one pollutant at a time. Start typing the name of a pollutant, then select it from the list",
       "list": "a4b2ee34-fb84-4bb3-ac02-3fe8d8b88844",

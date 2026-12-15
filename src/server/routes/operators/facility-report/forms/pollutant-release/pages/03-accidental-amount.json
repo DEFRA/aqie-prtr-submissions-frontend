@@ -6,7 +6,7 @@
       "type": "Html",
       "title": "Total amount entered",
       "name": "totalEnteredHint",
-      "content": "<p class=\"govuk-hint\">You entered a total amount of {{ WReiuv }}kg of {{ KvHONC | slice: 0, 1 | downcase }}{{ KvHONC | slice: 1, 200 }} released to [[releaseType]]</p>",
+      "content": "<p class=\"govuk-hint\">You entered a total amount of {{ totalAmount }}kg of {{ pollutant | slice: 0, 1 | downcase }}{{ pollutant | slice: 1, 200 }} released to [[releaseType]]</p>",
       "options": {},
       "schema": {},
       "id": "7d2c9a10-5b1e-4c55-9a7e-2f0f6b8e3a41"
@@ -14,7 +14,7 @@
     {
       "type": "NumberField",
       "title": "How much of the total was released accidentally?",
-      "name": "AOmVlp",
+      "name": "accidentalAmount",
       "shortDescription": "Amount released accidentally",
       "hint": "",
       "errorDescription": "the amount released accidentally",

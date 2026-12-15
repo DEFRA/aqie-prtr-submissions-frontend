@@ -12,7 +12,7 @@
     {
       "type": "RadiosField",
       "title": "What measurement method did you use?",
-      "name": "XuRWLk",
+      "name": "measurementMethod",
       "shortDescription": "Method of measurement",
       "hint": "",
       "list": "44b1e814-3c9d-48e0-b15b-78b676854a3f",

@@ -12,7 +12,7 @@
     {
       "type": "RadiosField",
       "title": "What calculation method did you use?",
-      "name": "dlEdRi",
+      "name": "calculationMethod",
       "shortDescription": "Method of calculation",
       "hint": "",
       "list": "86e6865a-5be4-4ce0-8407-b4ce2b0fa792",

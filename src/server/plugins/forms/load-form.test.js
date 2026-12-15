@@ -10,14 +10,15 @@ import {
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { describe, test, expect, beforeEach, vi } from 'vitest'
-import { pollutants } from '#/server/mocks/pollutants.js'
+import { pollutants } from './fixtures/pollutants.js'
 import { loadFormDefinition } from './load-form.js'
+import { toListItems } from './pollutant-lists.js'
 
 const source = path.resolve(
   'src/server/routes/operators/facility-report/forms/pollutant-release'
 )
 const options = {
-  getListItems: async () => pollutants.items,
+  getListItems: async () => toListItems(pollutants.pollutants),
   variables: { releaseType: 'air' }
 }
 const PAGE_FILE = '01-select-pollutant.json'
@@ -46,14 +47,16 @@ describe('loadFormDefinition', () => {
   })
 
   test('fills a list with a source from the backend and drops the source', async () => {
-    const getListItems = vi.fn().mockResolvedValue(pollutants.items)
+    const getListItems = vi
+      .fn()
+      .mockResolvedValue(toListItems(pollutants.pollutants))
     const { lists } = await loadFormDefinition(dir, {
       ...options,
       getListItems
     })
     const list = lists.find(({ name }) => name === 'JTUkEd')
 
-    expect(getListItems).toHaveBeenCalledWith('/pollutants?releaseType=air')
+    expect(getListItems).toHaveBeenCalledWith('pollutants')
     expect(list.items).toHaveLength(61)
     expect(list).not.toHaveProperty('source')
   })

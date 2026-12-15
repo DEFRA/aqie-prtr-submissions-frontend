@@ -18,6 +18,8 @@ import { cookieConsent } from '#/server/plugins/cookie-consent.js'
 import { csrf } from '#/server/plugins/csrf.js'
 import { languageSelection } from '#/server/plugins/language-selection.js'
 import { createForms } from '#/server/plugins/forms/index.js'
+import { requestContext } from '#/server/plugins/forms/request-context.js'
+import { summaryRedirect } from '#/server/plugins/forms/summary-redirect.js'
 
 export async function createServer() {
   const server = hapi.server({
@@ -69,7 +71,9 @@ export async function createServer() {
     csrf,
     cookieConsent,
     languageSelection,
-    ...createForms(server),
+    requestContext,
+    summaryRedirect,
+    ...createForms(),
     router // Register all the controllers/routes defined in src/server/router.js
   ])
 
