@@ -1,0 +1,12 @@
+@use 'govuk-frontend' as *;
+
+// Styles of the autocomplete that the forms engine script puts in place of the
+// select. The package is the one the forms engine installs.
+@use 'pkg:accessible-autocomplete';
+
+// Use the GDS Transport font
+.autocomplete__hint,
+.autocomplete__input,
+.autocomplete__option {
+  @include govuk-typography-common;
+}
