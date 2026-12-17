@@ -8,7 +8,7 @@
       "name": "totalAmount",
       "shortDescription": "Amount released",
       "hint": "",
-      "errorDescription": "the total amount released bbbbb",
+      "errorDescription": "the total amount released",
       "options": {
         "required": true,
         "classes": "govuk-input--width-10",
