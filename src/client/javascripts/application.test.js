@@ -9,7 +9,9 @@ vi.mock('govuk-frontend', () => ({
   SkipLink: 'SkipLink'
 }))
 vi.mock('./cookies.js', () => ({ default: { init: vi.fn() } }))
-vi.mock('./autocomplete.js', () => ({ initAutocomplete: vi.fn() }))
+vi.mock('./autocomplete.js', () => ({
+  initAutocomplete: vi.fn().mockResolvedValue()
+}))
 
 describe('client application entry', () => {
   test('initialises cookies, autocomplete and GOV.UK components', async () => {

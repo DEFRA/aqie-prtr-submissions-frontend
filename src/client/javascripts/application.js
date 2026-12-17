@@ -10,7 +10,9 @@ import cookies from './cookies.js'
 import { initAutocomplete } from './autocomplete.js'
 
 cookies.init()
-initAutocomplete()
+// Loads in the background: nothing else on the page waits for it, and a
+// failure leaves the plain select working.
+initAutocomplete().catch((error) => console.error(error))
 
 createAll(Button)
 createAll(Checkboxes)
