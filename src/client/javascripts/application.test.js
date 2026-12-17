@@ -31,4 +31,16 @@ describe('client application entry', () => {
       'SkipLink'
     ])
   })
+  test('logs a failure to start the autocomplete and carries on', async () => {
+    vi.resetModules()
+    const failure = new Error('script not found')
+    const { initAutocomplete } = await import('./autocomplete.js')
+    initAutocomplete.mockRejectedValueOnce(failure)
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    await import('./application.js')
+
+    expect(error).toHaveBeenCalledWith(failure)
+    error.mockRestore()
+  })
 })
