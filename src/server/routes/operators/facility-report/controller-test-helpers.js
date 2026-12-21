@@ -1,6 +1,7 @@
 import { expect, test, vi } from 'vitest'
 
 export const LIST_PATH = '/operators/select-facility'
+export const START_PATH = '/operators/start-report'
 export const REPORT_PATH = '/operators/facility-report'
 export const REPORT_ID = '0'.repeat(24)
 export const REPORT = {

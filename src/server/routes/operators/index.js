@@ -12,6 +12,8 @@ import {
 import { submitReportController } from './facility-report/submit-report/controller.js'
 import { missingFacilityController } from './missing-facility/controller.js'
 import { notResponsibleController } from './not-responsible/controller.js'
+import { selectFacilityController } from './start-report/select-facility/controller.js'
+import { startReportController } from './start-report/controller.js'
 
 const prefix = 'operators'
 // The backend's limit for a National ID.
@@ -40,6 +42,46 @@ export const operators = {
         {
           method: 'POST',
           path: `/${prefix}/facility-report`,
+          options: {
+            validate: {
+              payload: Joi.object({
+                nationalId: Joi.string()
+                  .trim()
+                  .max(MAX_NATIONAL_ID_LENGTH)
+                  .required()
+              })
+            }
+          },
+          ...selectFacilityController
+        },
+        {
+          method: 'GET',
+          path: `/${prefix}/start-report`,
+          ...startReportController
+        },
+        {
+          method: 'GET',
+          path: '/start-report',
+          ...startReportController
+        },
+        {
+          method: 'POST',
+          path: `/${prefix}/start-report`,
+          options: {
+            validate: {
+              payload: Joi.object({
+                nationalId: Joi.string()
+                  .trim()
+                  .max(MAX_NATIONAL_ID_LENGTH)
+                  .required()
+              })
+            }
+          },
+          ...openFacilityReportController
+        },
+        {
+          method: 'POST',
+          path: '/start-report',
           options: {
             validate: {
               payload: Joi.object({

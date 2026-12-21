@@ -43,7 +43,7 @@ function toViewModel(report, language) {
     pageTitle: text('title')
       .replace('{name}', () => report.facilityName)
       .replace('{year}', () => report.reportingYear),
-    backLink: { href: FACILITIES_PATH },
+    backLink: { href: '/operators/start-report' },
     intro: text('intro'),
     sections: SECTION_KEYS.map((key) => ({
       title: text(`sections.${key}.title`),

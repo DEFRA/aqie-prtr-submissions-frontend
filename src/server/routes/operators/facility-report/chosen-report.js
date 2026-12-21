@@ -5,6 +5,7 @@ export const FACILITIES_PATH = '/operators/select-facility'
 
 // The report chosen on the facility list. Its ID stays on the server, never in a URL.
 export const SESSION_KEY = 'facilityReport'
+export const NATIONAL_ID_KEY = 'selectedNationalId'
 // Forms pages show the name as a caption without asking the backend again.
 export const FACILITY_NAME_KEY = 'selectedFacilityName'
 

@@ -2,10 +2,10 @@ import { describe, test, expect, vi, beforeEach } from 'vitest'
 import { facilityReportController } from './controller.js'
 import { getFacilityReport } from './service.js'
 import {
-  LIST_PATH,
   REPORT,
   REPORT_ID,
   REPORT_PATH,
+  START_PATH,
   chosenRequest,
   h,
   testNeedsChosenReport
@@ -37,7 +37,7 @@ describe('the report page', () => {
     )
     expect(context).toMatchObject({
       pageTitle: 'Celsa Swansea report for 2025',
-      backLink: { href: LIST_PATH },
+      backLink: { href: START_PATH },
       submitHref: `${REPORT_PATH}/submit`
     })
     expect(context.sections.map((section) => section.title)).toEqual([
