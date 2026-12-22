@@ -2,11 +2,14 @@ import { getCredential } from '#/server/common/helpers/credential.js'
 import { DEFAULT_LANG, translate } from '#/server/common/helpers/i18n.js'
 import { NATIONAL_ID_KEY } from '#/server/routes/operators/facility-report/chosen-report.js'
 import { getAssignedFacilities } from '#/server/routes/operators/facilities/service.js'
+import { isInProgress, isSubmitted } from './report-status.js'
 
 const TEXT = 'operators.start-report'
 const START_PATH = '/operators/start-report'
 const FACILITIES_PATH = '/operators/select-facility'
 const NOT_RESPONSIBLE_PATH = '/operators/facilities/not-responsible'
+// The page for a report already sent is not built yet.
+const SUBMITTED_PATH = '/operators/submitted'
 // The backend's address fields, in the order they are shown.
 const ADDRESS_FIELDS = [
   'buildingNumber',
@@ -16,7 +19,6 @@ const ADDRESS_FIELDS = [
   'postcode'
 ]
 
-// Empty until the assigned facilities endpoint returns an address.
 const toAddressLines = (address) =>
   ADDRESS_FIELDS.map((field) => address?.[field]).filter(Boolean)
 
@@ -34,6 +36,9 @@ export const startReportController = {
     if (!facility) {
       return h.redirect(FACILITIES_PATH)
     }
+    if (isSubmitted(facility.status)) {
+      return h.redirect(SUBMITTED_PATH)
+    }
 
     const language = request.app?.language ?? DEFAULT_LANG
     const text = (key) => translate(language, `${TEXT}.${key}`)
@@ -44,7 +49,7 @@ export const startReportController = {
       addressLines: toAddressLines(facility.address),
       intro: text('intro').replace('{year}', () => reportingYear),
       reportForHeading: text('reportForHeading'),
-      startText: text('start'),
+      startText: text(isInProgress(facility.status) ? 'continue' : 'start'),
       startHref: START_PATH,
       nationalId,
       notResponsibleText: text('notResponsible'),

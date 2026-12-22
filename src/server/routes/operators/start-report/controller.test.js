@@ -64,6 +64,37 @@ describe('start report controller', () => {
     expect(context.addressLines).toEqual(addressLines)
   })
 
+  test.each([
+    ['not-started', 'Start report'],
+    ['in-progress', 'Continue report'],
+    ['in_progress', 'Continue report']
+  ])('when the status is %s the button says %s', async (status, startText) => {
+    getAssignedFacilities.mockResolvedValue({
+      reportingYear: 2025,
+      facilities: [{ nationalId: 'MOCK-3', facilityName: 'Site', status }]
+    })
+    const request = { yar: { get: vi.fn(() => 'MOCK-3') } }
+
+    const { context } = await startReportController.handler(request, h)
+
+    expect(context.startText).toBe(startText)
+  })
+
+  test.each(['in-review', 'in_review', 'submitted', 'zero-return-submitted'])(
+    'goes to the submitted page when the status is %s',
+    async (status) => {
+      getAssignedFacilities.mockResolvedValue({
+        reportingYear: 2025,
+        facilities: [{ nationalId: 'MOCK-3', facilityName: 'Site', status }]
+      })
+      const request = { yar: { get: vi.fn(() => 'MOCK-3') } }
+
+      const result = await startReportController.handler(request, h)
+
+      expect(result.redirectTo).toBe('/operators/submitted')
+    }
+  )
+
   test('redirects to the facility list when no facility is selected', async () => {
     const request = { yar: { get: vi.fn(() => null) } }
 
