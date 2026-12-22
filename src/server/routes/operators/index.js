@@ -19,111 +19,93 @@ const prefix = 'operators'
 // The backend's limit for a National ID.
 const MAX_NATIONAL_ID_LENGTH = 100
 
+// Both forms post the chosen facility's National ID.
+const nationalIdPayload = {
+  validate: {
+    payload: Joi.object({
+      nationalId: Joi.string().trim().max(MAX_NATIONAL_ID_LENGTH).required()
+    })
+  }
+}
+
+// The start report page is served under the operators prefix and at /start-report.
+const startReportPaths = [`/${prefix}/start-report`, '/start-report']
+
+const facilityListRoutes = [
+  {
+    method: 'GET',
+    path: `/${prefix}`,
+    handler: (_request, h) => h.redirect(modules[prefix].startPath)
+  },
+  {
+    method: 'GET',
+    path: `/${prefix}/select-facility`,
+    ...facilitiesController
+  },
+  {
+    method: 'POST',
+    path: `/${prefix}/facility-report`,
+    options: nationalIdPayload,
+    ...selectFacilityController
+  },
+  {
+    method: 'GET',
+    path: `/${prefix}/facilities/missing`,
+    ...missingFacilityController
+  },
+  {
+    method: 'GET',
+    path: `/${prefix}/facilities/not-responsible`,
+    ...notResponsibleController
+  }
+]
+
+const startReportRoutes = startReportPaths.flatMap((path) => [
+  { method: 'GET', path, ...startReportController },
+  {
+    method: 'POST',
+    path,
+    options: nationalIdPayload,
+    ...openFacilityReportController
+  }
+])
+
+const facilityReportRoutes = [
+  {
+    method: 'GET',
+    path: `/${prefix}/facility-report`,
+    ...facilityReportController
+  },
+  {
+    method: 'POST',
+    path: `/${prefix}/facility-report/submit`,
+    ...submitReportController
+  },
+  {
+    method: 'GET',
+    path: `/${prefix}/facility-report/cannot-submit`,
+    ...cannotSubmitController
+  },
+  {
+    method: 'GET',
+    path: `/${prefix}/facility-report/pollutant-release/select-type`,
+    ...selectReleaseTypeController
+  },
+  {
+    method: 'POST',
+    path: `/${prefix}/facility-report/pollutant-release/select-type`,
+    ...submitReleaseTypeController
+  }
+]
+
 export const operators = {
   plugin: {
     name: prefix,
     register(server) {
       server.route([
-        {
-          method: 'GET',
-          path: `/${prefix}`,
-          handler: (_request, h) => h.redirect(modules[prefix].startPath)
-        },
-        {
-          method: 'GET',
-          path: `/${prefix}/select-facility`,
-          ...facilitiesController
-        },
-        {
-          method: 'GET',
-          path: `/${prefix}/facility-report`,
-          ...facilityReportController
-        },
-        {
-          method: 'POST',
-          path: `/${prefix}/facility-report`,
-          options: {
-            validate: {
-              payload: Joi.object({
-                nationalId: Joi.string()
-                  .trim()
-                  .max(MAX_NATIONAL_ID_LENGTH)
-                  .required()
-              })
-            }
-          },
-          ...selectFacilityController
-        },
-        {
-          method: 'GET',
-          path: `/${prefix}/start-report`,
-          ...startReportController
-        },
-        {
-          method: 'GET',
-          path: '/start-report',
-          ...startReportController
-        },
-        {
-          method: 'POST',
-          path: `/${prefix}/start-report`,
-          options: {
-            validate: {
-              payload: Joi.object({
-                nationalId: Joi.string()
-                  .trim()
-                  .max(MAX_NATIONAL_ID_LENGTH)
-                  .required()
-              })
-            }
-          },
-          ...openFacilityReportController
-        },
-        {
-          method: 'POST',
-          path: '/start-report',
-          options: {
-            validate: {
-              payload: Joi.object({
-                nationalId: Joi.string()
-                  .trim()
-                  .max(MAX_NATIONAL_ID_LENGTH)
-                  .required()
-              })
-            }
-          },
-          ...openFacilityReportController
-        },
-        {
-          method: 'POST',
-          path: `/${prefix}/facility-report/submit`,
-          ...submitReportController
-        },
-        {
-          method: 'GET',
-          path: `/${prefix}/facility-report/cannot-submit`,
-          ...cannotSubmitController
-        },
-        {
-          method: 'GET',
-          path: `/${prefix}/facility-report/pollutant-release/select-type`,
-          ...selectReleaseTypeController
-        },
-        {
-          method: 'POST',
-          path: `/${prefix}/facility-report/pollutant-release/select-type`,
-          ...submitReleaseTypeController
-        },
-        {
-          method: 'GET',
-          path: `/${prefix}/facilities/missing`,
-          ...missingFacilityController
-        },
-        {
-          method: 'GET',
-          path: `/${prefix}/facilities/not-responsible`,
-          ...notResponsibleController
-        }
+        ...facilityListRoutes,
+        ...startReportRoutes,
+        ...facilityReportRoutes
       ])
     }
   }
