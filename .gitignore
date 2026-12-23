@@ -10,3 +10,7 @@ coverage
 .envrc
 tsconfig.tsbuildinfo
 .env
+
+# Local reference material (Defra forms exports and plugin notes)
+docs/prtr-add-*.json
+docs/defra-forms-plugin-notes.md

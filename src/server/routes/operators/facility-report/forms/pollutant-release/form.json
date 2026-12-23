@@ -1,0 +1,12 @@
+{
+  "name": "PRTR add pollutant release",
+  "engine": "V2",
+  "schema": 2,
+  "sections": [],
+  "options": {
+    "showReferenceNumber": false,
+    "disableUserFeedback": true
+  },
+  "conditions": [],
+  "startPage": "/select-pollutant"
+}
