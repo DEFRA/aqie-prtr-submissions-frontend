@@ -34,14 +34,14 @@ describe('toGuid', () => {
 })
 
 describe('toListItems', () => {
-  test('shows and saves the name, with a GUID for the engine', () => {
+  test('shows the name and saves the pollutant ID, with a GUID for the engine', () => {
     expect(toListItems(RESPONSE.pollutants)).toEqual([
       {
         id: toGuid(92),
         text: '1,2-dichloroethane (DCE)',
-        value: '1,2-dichloroethane (DCE)'
+        value: 92
       },
-      { id: toGuid(44), text: 'Atrazine', value: 'Atrazine' }
+      { id: toGuid(44), text: 'Atrazine', value: 44 }
     ])
   })
 })

@@ -259,6 +259,14 @@ export const config = convict({
       sensitive: true
     }
   },
+  forms: {
+    teamEmail: {
+      doc: 'The PRTR team mailbox named as the forms engine metadata contact. Nothing is emailed to it yet',
+      format: 'email',
+      default: 'noreply@example.com',
+      env: 'FORMS_TEAM_EMAIL'
+    }
+  },
   tracing: {
     header: {
       doc: 'Which header to track',

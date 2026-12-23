@@ -1,7 +1,11 @@
 import { expect, test, vi } from 'vitest'
+import {
+  FACILITIES_PATH,
+  REPORT_PATH
+} from '#/server/common/constants/operator-paths.js'
 
-export const LIST_PATH = '/operators/select-facility'
-export const REPORT_PATH = '/operators/facility-report'
+export { REPORT_PATH }
+export const LIST_PATH = FACILITIES_PATH
 export const REPORT_ID = '0'.repeat(24)
 export const REPORT = {
   reportingYear: 2025,

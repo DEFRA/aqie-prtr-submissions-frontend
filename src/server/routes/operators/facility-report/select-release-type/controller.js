@@ -1,11 +1,11 @@
 import { statusCodes } from '#/server/common/constants/status-codes.js'
-import { DEFAULT_LANG, translate } from '#/server/common/helpers/i18n.js'
 import {
-  findJourney,
-  journeyPath,
+  FACILITIES_PATH,
   REPORT_PATH
-} from '#/server/plugins/forms/journeys.js'
-import { FACILITIES_PATH, getChosenReport } from '../chosen-report.js'
+} from '#/server/common/constants/operator-paths.js'
+import { DEFAULT_LANG, translate } from '#/server/common/helpers/i18n.js'
+import { findJourney, journeyPath } from '#/server/plugins/forms/journeys.js'
+import { getChosenReport } from '../chosen-report.js'
 
 const TEXT = 'operators.facility-report.select-release-type'
 const journey = findJourney('pollutant-release')

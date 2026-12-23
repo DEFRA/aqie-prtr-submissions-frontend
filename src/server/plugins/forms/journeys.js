@@ -1,4 +1,4 @@
-export const REPORT_PATH = '/operators/facility-report'
+import { REPORT_PATH } from '#/server/common/constants/operator-paths.js'
 
 // A journey is a group of forms that share one set of files (its folder under
 // routes/operators/facility-report/forms) and one URL prefix. Each form fills

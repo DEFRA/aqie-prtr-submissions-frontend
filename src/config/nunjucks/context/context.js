@@ -46,6 +46,9 @@ export function context(request) {
     languageOptions: hasMultipleLangs ? languageOptions : [],
     currentLanguage: language,
     t: (key) => translate(language, key),
+    // Starts the page title when the page shows errors. A variable, not t(),
+    // because the forms engine's pages have their own t.
+    errorTitlePrefix: translate(language, 'common.errorTitlePrefix'),
     assetPath: `${assetPath}/assets`,
     serviceName: config.get('serviceName'),
     serviceUrl: '/',
