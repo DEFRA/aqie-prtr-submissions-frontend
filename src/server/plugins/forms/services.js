@@ -1,7 +1,10 @@
 import path from 'node:path'
 import Boom from '@hapi/boom'
 import { config } from '#/config/config.js'
-import { SESSION_KEY } from '#/server/routes/operators/facility-report/chosen-report.js'
+import {
+  OFFERED_LISTS_KEY,
+  REPORT_SESSION_KEY
+} from '#/server/common/constants/session-keys.js'
 import { fetchPollutantItems, listKey } from './pollutant-lists.js'
 import { loadFormDefinition } from './load-form.js'
 import { currentRequest } from './request-context.js'
@@ -15,19 +18,19 @@ const stamp = {
   updatedBy: author
 }
 
+const teamEmail = config.get('forms.teamEmail')
+
 // The forms engine only submits a live form when it has a notification email,
 // but nothing is emailed: outputService below does nothing.
 const metadata = {
   organisation: 'Defra',
   teamName: 'PRTR',
-  teamEmail: 'prtr@defra.gov.uk',
-  notificationEmail: 'prtr@defra.gov.uk',
+  teamEmail,
+  notificationEmail: teamEmail,
   ...stamp,
   live: stamp
 }
 
-// Where a person's offered pollutant lists are kept in their session.
-const OFFERED_LISTS_KEY = 'offeredPollutantLists'
 const KEY_SEPARATOR = '~'
 
 const FORMS_DIR = 'src/server/routes/operators/facility-report/forms'
@@ -61,13 +64,14 @@ export function createFormsService(
     id
   })
 
-  // The key of the pollutants offered for this form to the person making the
-  // request. They are fetched the first time, then kept for their session.
+  // The pollutants offered for this form to the person making the request.
+  // They are fetched the first time for a report, then kept for their session.
+  // The list is kept per report: another facility is offered its own.
   async function offeredListKey({ mediumCode }) {
     const request = getRequest()
-    const reportId = request.yar.get(SESSION_KEY).reportId
+    const reportId = request.yar.get(REPORT_SESSION_KEY).reportId
     const kept = request.yar.get(OFFERED_LISTS_KEY) ?? {}
-    const listName = mediumCode ?? pollutantSection
+    const listName = `${reportId}: ${mediumCode ?? pollutantSection}`
     const keptKey = kept[listName]
 
     if (keptKey && lists.has(keptKey)) {

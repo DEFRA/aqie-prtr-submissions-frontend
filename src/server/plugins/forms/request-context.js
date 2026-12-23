@@ -1,8 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
-import { SESSION_KEY } from '#/server/routes/operators/facility-report/chosen-report.js'
+import { FACILITIES_PATH } from '#/server/common/constants/operator-paths.js'
+import { REPORT_SESSION_KEY } from '#/server/common/constants/session-keys.js'
 import { journeyPath, journeys } from './journeys.js'
-
-const FACILITIES_PATH = '/operators/select-facility'
 
 const storage = new AsyncLocalStorage()
 
@@ -30,7 +29,7 @@ export const requestContext = {
       // The forms are built for the chosen report, so a form page without one
       // goes back to the list before the form is looked for.
       server.ext('onPreHandler', (request, h) => {
-        if (isFormsPath(request.path) && !request.yar.get(SESSION_KEY)) {
+        if (isFormsPath(request.path) && !request.yar.get(REPORT_SESSION_KEY)) {
           return h.redirect(FACILITIES_PATH).takeover()
         }
         return h.continue

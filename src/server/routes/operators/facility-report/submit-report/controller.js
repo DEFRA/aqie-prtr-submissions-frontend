@@ -1,6 +1,9 @@
 import { statusCodes } from '#/server/common/constants/status-codes.js'
-import { REPORT_PATH } from '#/server/plugins/forms/journeys.js'
-import { FACILITIES_PATH, getChosenReport } from '../chosen-report.js'
+import {
+  REPORT_PATH,
+  FACILITIES_PATH
+} from '#/server/common/constants/operator-paths.js'
+import { getChosenReport } from '../chosen-report.js'
 import { SECTION_KEYS } from '../report-sections.js'
 
 const CANNOT_SUBMIT_PATH = `${REPORT_PATH}/cannot-submit`

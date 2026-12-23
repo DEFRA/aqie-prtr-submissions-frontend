@@ -1,15 +1,16 @@
 import { getCredential } from '#/server/common/helpers/credential.js'
 import { DEFAULT_LANG, translate } from '#/server/common/helpers/i18n.js'
-import { NATIONAL_ID_KEY } from '#/server/routes/operators/facility-report/chosen-report.js'
+import {
+  FACILITIES_PATH,
+  NOT_RESPONSIBLE_PATH,
+  START_PATH,
+  SUBMITTED_PATH
+} from '#/server/common/constants/operator-paths.js'
+import { NATIONAL_ID_KEY } from '#/server/common/constants/session-keys.js'
 import { getAssignedFacilities } from '#/server/routes/operators/facilities/service.js'
 import { isInProgress, isSubmitted } from './report-status.js'
 
 const TEXT = 'operators.start-report'
-const START_PATH = '/operators/start-report'
-const FACILITIES_PATH = '/operators/select-facility'
-const NOT_RESPONSIBLE_PATH = '/operators/facilities/not-responsible'
-// The page for a report already sent is not built yet.
-const SUBMITTED_PATH = '/operators/submitted'
 // The backend's address fields, in the order they are shown.
 const ADDRESS_FIELDS = [
   'buildingNumber',

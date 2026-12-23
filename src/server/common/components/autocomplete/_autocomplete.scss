@@ -1,7 +1,7 @@
 @use 'govuk-frontend' as *;
 
 // Styles of the autocomplete that the forms engine script puts in place of the
-// select. The package is the one the forms engine installs.
+// select. The package is a dependency of this app, and the forms engine uses it too.
 @use 'pkg:accessible-autocomplete';
 
 // Use the GDS Transport font

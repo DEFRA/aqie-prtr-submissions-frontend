@@ -2,24 +2,22 @@ import path from 'node:path'
 import formsEngine from '@defra/forms-engine-plugin'
 import { config } from '#/config/config.js'
 import { context } from '#/config/nunjucks/context/context.js'
+import {
+  FACILITIES_PATH,
+  REPORT_PATH
+} from '#/server/common/constants/operator-paths.js'
 import { DEFAULT_LANG, translate } from '#/server/common/helpers/i18n.js'
 import {
   FACILITY_NAME_KEY,
-  SESSION_KEY
-} from '#/server/routes/operators/facility-report/chosen-report.js'
-import {
-  REPORT_PATH,
-  findJourneyOfPath,
-  journeyPath,
-  journeys
-} from './journeys.js'
+  REPORT_SESSION_KEY
+} from '#/server/common/constants/session-keys.js'
+import { findJourneyOfPath, journeyPath, journeys } from './journeys.js'
 import {
   createFormsService,
   formSubmissionService,
   outputService
 } from './services.js'
-
-const FACILITIES_PATH = '/operators/select-facility'
+import { ReportCacheService } from './report-cache-service.js'
 
 // Our templates for the engine's heading and form partials: they add the
 // facility caption and the cancel link. They are searched before the engine's own.
@@ -55,7 +53,7 @@ function viewContext(request) {
 // Only reachable with a facility chosen. The engine's own confirmation page is
 // skipped: a submitted form goes straight back to the facility report.
 function onRequest(request, h) {
-  if (!request.yar.get(SESSION_KEY)) {
+  if (!request.yar.get(REPORT_SESSION_KEY)) {
     return h.redirect(FACILITIES_PATH)
   }
   if (request.params.path === 'status') {
@@ -65,11 +63,15 @@ function onRequest(request, h) {
 }
 
 // One registration of the forms engine for each journey, each under its own
-// URL prefix. They share the session cache, which holds the answers until a
-// journey's check answers page is submitted and saves the entry.
-export function createForms() {
+// URL prefix. They share one cache, which holds the answers until a journey's
+// check answers page is submitted and saves the entry. It keeps the answers per
+// report, so one facility's answers never show on another's.
+export function createForms(server) {
   const root = config.get('root')
-  const cache = config.get('session.cache.name')
+  const cache = new ReportCacheService({
+    server,
+    cacheName: config.get('session.cache.name')
+  })
 
   return journeys.map((journey) => ({
     plugin: formsEngine,

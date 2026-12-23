@@ -1,6 +1,9 @@
 import { DEFAULT_LANG, translate } from '#/server/common/helpers/i18n.js'
-import { REPORT_PATH } from '#/server/plugins/forms/journeys.js'
-import { FACILITIES_PATH, getChosenReport } from '../chosen-report.js'
+import {
+  REPORT_PATH,
+  FACILITIES_PATH
+} from '#/server/common/constants/operator-paths.js'
+import { getChosenReport } from '../chosen-report.js'
 
 const TEXT = 'operators.facility-report.cannot-submit'
 

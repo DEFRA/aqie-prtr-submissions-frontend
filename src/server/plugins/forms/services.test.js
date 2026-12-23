@@ -1,4 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest'
+import { config } from '#/config/config.js'
 import {
   createFormsService,
   formSubmissionService,
@@ -75,6 +76,13 @@ describe('createFormsService', () => {
 
   test('has no form secrets', async () => {
     await expect(createFormsService(journey).getFormSecret()).resolves.toBe('')
+  })
+
+  test('takes the team email from config', async () => {
+    const form = await createFormsService(journey).getFormMetadata('air')
+
+    expect(form.teamEmail).toBe(config.get('forms.teamEmail'))
+    expect(form.notificationEmail).toBe(config.get('forms.teamEmail'))
   })
 })
 
@@ -158,9 +166,34 @@ describe('createFormsService for a journey that offers pollutants', () => {
     expect(loadFormDefinition).toHaveBeenCalledTimes(2)
   })
 
+  test('offers each report its own list, though both are opened in one session', async () => {
+    fetchPollutantItems
+      .mockResolvedValueOnce(nrwItems)
+      .mockResolvedValueOnce(otherItems)
+    const request = makeRequest()
+    const service = createFormsService(pollutantJourney, {
+      getRequest: () => request
+    })
+
+    const first = await service.getFormMetadata('air')
+    request.yar.set('facilityReport', { reportId: 'r2' })
+    const second = await service.getFormMetadata('air')
+    request.yar.set('facilityReport', { reportId: 'r1' })
+    const back = await service.getFormMetadata('air')
+
+    expect(fetchPollutantItems).toHaveBeenCalledTimes(2)
+    expect(fetchPollutantItems).toHaveBeenLastCalledWith(
+      expect.objectContaining({ reportId: 'r2' })
+    )
+    expect(second.id).not.toBe(first.id)
+    expect(back.id).toBe(first.id)
+  })
+
   test('fetches again when the list kept in the session is not known here', async () => {
     fetchPollutantItems.mockResolvedValue(nrwItems)
-    const request = makeRequest({ offeredPollutantLists: { AIR: 'unknown' } })
+    const request = makeRequest({
+      offeredPollutantLists: { 'r1: AIR': 'unknown' }
+    })
     const service = createFormsService(pollutantJourney, {
       getRequest: () => request
     })

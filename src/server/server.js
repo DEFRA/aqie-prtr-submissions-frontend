@@ -71,7 +71,7 @@ export async function createServer() {
     cookieConsent,
     languageSelection,
     requestContext,
-    ...createForms(),
+    ...createForms(server),
     router // Register all the controllers/routes defined in src/server/router.js
   ])
 

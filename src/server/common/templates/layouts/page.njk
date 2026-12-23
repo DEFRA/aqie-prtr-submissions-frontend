@@ -70,7 +70,9 @@
 
 {% block pageTitle %}
   {# evaluate only exists on form pages, where titles can hold answers #}
-  {{ evaluate(pageTitle) if evaluate else pageTitle }} | {{ serviceName }}
+  {# Our pages set errorMessage, the forms engine's pages set errors #}
+  {% set hasErrors = (errors | length) or errorMessage %}
+  {{ (errorTitlePrefix + ' ') if hasErrors }}{{ evaluate(pageTitle) if evaluate else pageTitle }} | {{ serviceName }}
 {% endblock %}
 
 {% block beforeContent %}

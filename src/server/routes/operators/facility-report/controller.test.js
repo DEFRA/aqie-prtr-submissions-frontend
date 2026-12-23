@@ -2,10 +2,12 @@ import { describe, test, expect, vi, beforeEach } from 'vitest'
 import { facilityReportController } from './controller.js'
 import { getFacilityReport } from './service.js'
 import {
+  REPORT_PATH,
+  START_PATH
+} from '#/server/common/constants/operator-paths.js'
+import {
   REPORT,
   REPORT_ID,
-  REPORT_PATH,
-  START_PATH,
   chosenRequest,
   h,
   testNeedsChosenReport

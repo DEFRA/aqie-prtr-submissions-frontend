@@ -1,14 +1,12 @@
-import { DEFAULT_LANG, translate } from '#/server/common/helpers/i18n.js'
-import {
-  REPORT_PATH,
-  journeyPath,
-  findJourney
-} from '#/server/plugins/forms/journeys.js'
 import {
   FACILITIES_PATH,
-  FACILITY_NAME_KEY,
-  getChosenReport
-} from './chosen-report.js'
+  REPORT_PATH,
+  START_PATH
+} from '#/server/common/constants/operator-paths.js'
+import { DEFAULT_LANG, translate } from '#/server/common/helpers/i18n.js'
+import { journeyPath, findJourney } from '#/server/plugins/forms/journeys.js'
+import { FACILITY_NAME_KEY } from '#/server/common/constants/session-keys.js'
+import { getChosenReport } from './chosen-report.js'
 import { SECTION_KEYS } from './report-sections.js'
 
 const TEXT = 'operators.facility-report'
@@ -43,7 +41,7 @@ function toViewModel(report, language) {
     pageTitle: text('title')
       .replace('{name}', () => report.facilityName)
       .replace('{year}', () => report.reportingYear),
-    backLink: { href: '/operators/start-report' },
+    backLink: { href: START_PATH },
     intro: text('intro'),
     sections: SECTION_KEYS.map((key) => ({
       title: text(`sections.${key}.title`),

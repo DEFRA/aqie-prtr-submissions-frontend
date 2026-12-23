@@ -1,12 +1,8 @@
 import { describe, test, expect, vi } from 'vitest'
 import { openFacilityReportController } from './controller.js'
 import { openFacilityReport } from '../service.js'
-import {
-  REPORT_ID,
-  REPORT_PATH,
-  h,
-  makeRequest
-} from '../controller-test-helpers.js'
+import { REPORT_PATH } from '#/server/common/constants/operator-paths.js'
+import { REPORT_ID, h, makeRequest } from '../controller-test-helpers.js'
 
 vi.mock('../service.js', () => ({ openFacilityReport: vi.fn() }))
 

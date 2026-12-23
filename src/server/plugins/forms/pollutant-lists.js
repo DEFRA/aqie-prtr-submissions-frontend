@@ -19,13 +19,13 @@ export function toGuid(pollutantId) {
   return `${first}-${second}-${GUID_VERSION}${third}-${GUID_VARIANT}${fourth}-${last}`
 }
 
-// The backend's pollutants as the items of a form list. The answer saved is
-// the pollutant's name, as before.
+// The backend's pollutants as the items of a form list. The name is shown and
+// the pollutant's ID is the answer saved, so the list's type is number.
 export function toListItems(pollutants) {
   return pollutants.map(({ pollutantId, name }) => ({
     id: toGuid(pollutantId),
     text: name,
-    value: name
+    value: pollutantId
   }))
 }
 

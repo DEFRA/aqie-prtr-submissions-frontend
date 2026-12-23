@@ -1,6 +1,7 @@
 import Joi from 'joi'
 
 import { modules } from '#/config/modules.js'
+import { START_PATH } from '#/server/common/constants/operator-paths.js'
 import { facilitiesController } from './facilities/controller.js'
 import { cannotSubmitController } from './facility-report/cannot-submit/controller.js'
 import { facilityReportController } from './facility-report/controller.js'
@@ -29,7 +30,7 @@ const nationalIdPayload = {
 }
 
 // The start report page is served under the operators prefix and at /start-report.
-const startReportPaths = [`/${prefix}/start-report`, '/start-report']
+const startReportPaths = [START_PATH, '/start-report']
 
 const facilityListRoutes = [
   {

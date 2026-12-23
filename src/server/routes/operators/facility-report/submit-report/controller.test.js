@@ -1,9 +1,9 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest'
 import { submitReportController } from './controller.js'
 import { getFacilityReport } from '../service.js'
+import { REPORT_PATH } from '#/server/common/constants/operator-paths.js'
 import {
   REPORT,
-  REPORT_PATH,
   chosenRequest,
   h,
   testNeedsChosenReport

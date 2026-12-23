@@ -173,6 +173,29 @@ describe('pollutant release form journey', () => {
       expect($('.govuk-error-summary').text()).toContain(
         'Select the type of release'
       )
+      expect($('title').text()).toContain(
+        'Error: What type of release was it? |'
+      )
+    })
+
+    test('has no Error prefix in the title when there is no error', async () => {
+      cookies = {}
+      await selectFacility()
+      await get('/operators/facility-report')
+      const $ = await page(SELECT_TYPE)
+
+      expect($('title').text()).not.toContain('Error:')
+    })
+
+    test('has the Welsh Error prefix in the title when the language is cy', async () => {
+      cookies = {}
+      await selectFacility()
+      await get('/operators/facility-report')
+      await get(SELECT_TYPE)
+      const response = await post(`${SELECT_TYPE}?language=cy`, {})
+      const $ = cheerio.load(response.payload)
+
+      expect($('title').text()).toContain('Error: --CY')
     })
 
     test.each(['air', 'water', 'land'])(
@@ -203,7 +226,38 @@ describe('pollutant release form journey', () => {
       )
     })
 
-    test("asks the backend for the pollutants of this report and type once for the person's session", async () => {
+    test('offers the pollutants by ID and accepts the chosen ID as the answer', async () => {
+      await startWith('air')
+      const pollutantUrl = `${BASE}/air/select-pollutant`
+      const $ = await page(pollutantUrl)
+      const ids = $('select option[value!=""]')
+        .map((_i, option) => $(option).attr('value'))
+        .get()
+
+      expect(ids).toEqual(
+        pollutants.pollutants.map(({ pollutantId }) => String(pollutantId))
+      )
+      const posted = await post(pollutantUrl, { pollutant: ids[0] })
+      expect(posted.statusCode).toBe(statusCodes.seeOther)
+      expect(posted.headers.location).not.toContain('select-pollutant')
+    })
+
+    test('puts Error in the title of a form page that shows errors', async () => {
+      await startWith('air')
+      const pollutantUrl = `${BASE}/air/select-pollutant`
+      await page(pollutantUrl)
+      const posted = await post(pollutantUrl, {})
+      const shown =
+        posted.statusCode === statusCodes.ok
+          ? posted
+          : await get(posted.headers.location)
+      const $ = cheerio.load(shown.payload)
+
+      expect($('.govuk-error-summary')).toHaveLength(1)
+      expect($('title').text()).toContain('Error: ')
+    })
+
+    test("asks the backend for the pollutants of this report and type once for the report's session", async () => {
       await startWith('air')
       const pollutantUrl = `${BASE}/air/select-pollutant`
       const pollutantPage = await page(pollutantUrl)
