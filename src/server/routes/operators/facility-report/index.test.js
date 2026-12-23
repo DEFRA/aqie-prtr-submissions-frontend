@@ -78,7 +78,12 @@ describe('Operator facility report page', () => {
       nationalId
     })
     cookies.keep(chosen)
-    return { cookies, crumb, chosen }
+    const started = await post('/operators/start-report', cookies, {
+      crumb,
+      nationalId
+    })
+    cookies.keep(started)
+    return { cookies, crumb, chosen, started }
   }
 
   test('the list posts the chosen facility in a form, with no ID in any link', async () => {
@@ -93,16 +98,40 @@ describe('Operator facility report page', () => {
     expect($('a[href*="MOCK-"]')).toHaveLength(0)
   })
 
-  test('choosing a facility opens its report and shows it, without its ID in the URL', async () => {
-    const { cookies, chosen } = await chooseFacility()
+  test('the start report page identifies the chosen facility', async () => {
+    const { cookies, crumb } = await openList()
+    const chosen = await post('/operators/facility-report', cookies, {
+      crumb,
+      nationalId: 'MOCK-3'
+    })
+    cookies.keep(chosen)
+
+    const page = await get('/operators/start-report', cookies)
+    const $ = cheerio.load(page.payload)
+
+    expect(page.statusCode).toBe(200)
+    expect($('.govuk-caption-l').text()).toBe('Celsa Swansea Scrap Yard')
+    expect($('h1').text()).toBe('Report industrial emissions')
+    expect($('main form').attr('action')).toBe('/operators/start-report')
+    expect($('main input[name="nationalId"]').val()).toBe('MOCK-3')
+    expect($('main a.govuk-link').attr('href')).toBe(
+      '/operators/facilities/not-responsible'
+    )
+  })
+
+  test('choosing a facility shows the start report page, then opens the report', async () => {
+    const { cookies, chosen, started } = await chooseFacility()
+
+    expect(chosen.statusCode).toBe(303)
+    expect(chosen.headers.location).toBe('/operators/start-report')
+    expect(started.statusCode).toBe(303)
+    expect(started.headers.location).toBe('/operators/facility-report')
 
     expect(api.post).toHaveBeenCalledWith(
       '/facility-reports',
       { nationalId: 'MOCK-3' },
       { credential: null }
     )
-    expect(chosen.statusCode).toBe(303)
-    expect(chosen.headers.location).toBe('/operators/facility-report')
 
     const page = await get('/operators/facility-report', cookies)
     const $ = cheerio.load(page.payload)
@@ -112,9 +141,7 @@ describe('Operator facility report page', () => {
       credential: null
     })
     expect($('h1').text()).toBe('Celsa Swansea Scrap Yard report for 2025')
-    expect($('.govuk-back-link').attr('href')).toBe(
-      '/operators/select-facility'
-    )
+    expect($('.govuk-back-link').attr('href')).toBe('/operators/start-report')
     expect($('.govuk-summary-card__title')).toHaveLength(3)
     expect($('main form').attr('action')).toBe(
       '/operators/facility-report/submit'
@@ -173,9 +200,9 @@ describe('Operator facility report page', () => {
     async (_name, error, statusCode) => {
       api.post.mockRejectedValue(error)
 
-      const { chosen } = await chooseFacility()
+      const { started } = await chooseFacility()
 
-      expect(chosen.statusCode).toBe(statusCode)
+      expect(started.statusCode).toBe(statusCode)
     }
   )
 
