@@ -37,7 +37,10 @@ function setNested(root, namespace, value) {
   const parts = namespace.split('.')
   const last = parts.pop()
   const parent = parts.reduce((node, part) => (node[part] ??= {}), root)
-  parent[last] = value
+  // A page's text can sit in a folder inside another page's: both are kept,
+  // whichever loads first, and the content file's own object is never changed.
+  parent[last] =
+    value && typeof value === 'object' ? { ...parent[last], ...value } : value
 }
 
 for (const { namespace, file } of sources) {

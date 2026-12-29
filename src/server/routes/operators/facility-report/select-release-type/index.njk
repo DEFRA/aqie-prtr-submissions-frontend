@@ -1,0 +1,35 @@
+{% extends 'layouts/page.njk' %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {% if errorMessage %}
+        {{ govukErrorSummary({
+          titleText: errorSummaryTitle,
+          errorList: [{ text: errorMessage, href: "#releaseType" }]
+        }) }}
+      {% endif %}
+
+      <span class="govuk-caption-l">{{ facilityName }}</span>
+      <form method="post" novalidate>
+        <input type="hidden" name="crumb" value="{{ crumb }}">
+        {{ govukRadios({
+          name: "releaseType",
+          idPrefix: "releaseType",
+          fieldset: {
+            legend: { text: pageTitle, isPageHeading: true, classes: "govuk-fieldset__legend--l" }
+          },
+          errorMessage: { text: errorMessage } if errorMessage,
+          items: items
+        }) }}
+        <div class="govuk-button-group">
+          {{ govukButton({ text: continueText }) }}
+          <a class="govuk-link govuk-link--no-visited-state" href="{{ cancelHref }}">{{ cancelText }}</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

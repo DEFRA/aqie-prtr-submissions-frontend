@@ -57,6 +57,12 @@ export const config = convict({
     default: '/public',
     env: 'ASSET_PATH'
   },
+  appBaseUrl: {
+    doc: 'Public base URL of this service, used by the forms engine for links in form content',
+    format: String,
+    default: 'http://localhost:3000',
+    env: 'APP_BASE_URL'
+  },
   isProduction: {
     doc: 'If this application running in the production environment',
     format: Boolean,
@@ -242,12 +248,6 @@ export const config = convict({
       format: 'nat',
       default: 10000,
       env: 'BACKEND_API_TIMEOUT'
-    },
-    mockEnabled: {
-      doc: 'Return dummy data instead of calling the backend API until the endpoints are defined',
-      format: Boolean,
-      default: true,
-      env: 'BACKEND_API_MOCK_ENABLED'
     }
   },
   accessStub: {
@@ -257,6 +257,14 @@ export const config = convict({
       default: '',
       env: 'ACCESS_STUB_CREDENTIAL',
       sensitive: true
+    }
+  },
+  forms: {
+    teamEmail: {
+      doc: 'The PRTR team mailbox named as the forms engine metadata contact. Nothing is emailed to it yet',
+      format: 'email',
+      default: 'noreply@example.com',
+      env: 'FORMS_TEAM_EMAIL'
     }
   },
   tracing: {

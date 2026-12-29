@@ -1,36 +1,17 @@
-import { statusCodes } from '#/server/common/constants/status-codes.js'
-import { getCredential } from '#/server/common/helpers/credential.js'
+import {
+  FACILITIES_PATH,
+  REPORT_PATH
+} from '#/server/common/constants/operator-paths.js'
 import { DEFAULT_LANG, translate } from '#/server/common/helpers/i18n.js'
-import { getFacilityReport, openFacilityReport } from './service.js'
+import { journeyPath, findJourney } from '#/server/plugins/forms/journeys.js'
+import { FACILITY_NAME_KEY } from '#/server/common/constants/session-keys.js'
+import { getChosenReport } from './chosen-report.js'
+import { SECTION_KEYS } from './report-sections.js'
 
 const TEXT = 'operators.facility-report'
-const FACILITIES_PATH = '/operators/select-facility'
-const REPORT_PATH = '/operators/facility-report'
-const CANNOT_SUBMIT_PATH = `${REPORT_PATH}/cannot-submit`
-
-// The report chosen on the facility list. Its ID stays on the server, never in a URL.
-const SESSION_KEY = 'facilityReport'
-// The backend's names for the report's three lists of items.
-const SECTION_KEYS = [
-  'pollutantReleases',
-  'pollutantTransfers',
-  'wasteTransfers'
-]
-
-/**
-The facility list's form: the backend opens the chosen facility's report,
-creating it the first time, and the report page shows it.
-*/
-
-export const openFacilityReportController = {
-  async handler(request, h) {
-    const { reportId } = await openFacilityReport({
-      credential: getCredential(),
-      nationalId: request.payload.nationalId
-    })
-    request.yar.set(SESSION_KEY, { reportId })
-    return h.redirect(REPORT_PATH).code(statusCodes.seeOther)
-  }
+// Sections without a form yet keep a placeholder link.
+const ADD_HREFS = {
+  pollutantReleases: `${journeyPath(findJourney('pollutant-release'))}/select-type`
 }
 
 /**
@@ -44,6 +25,7 @@ export const facilityReportController = {
     if (!report?.isEditable) {
       return h.redirect(FACILITIES_PATH)
     }
+    request.yar.set(FACILITY_NAME_KEY, report.facilityName)
     const language = request.app?.language ?? DEFAULT_LANG
     return h.view(
       'operators/facility-report/index',
@@ -52,54 +34,6 @@ export const facilityReportController = {
   }
 }
 
-/**
-The report page's Submit button. Submitting a report with items comes
-later: until then, an empty report goes to the cannot submit page and any
-other goes back to the report.
-*/
-
-export const submitReportController = {
-  async handler(request, h) {
-    const report = await getChosenReport(request)
-    if (!report?.isEditable) {
-      return h.redirect(FACILITIES_PATH).code(statusCodes.seeOther)
-    }
-    const hasItems = SECTION_KEYS.some((key) => report[key].length > 0)
-    return h
-      .redirect(hasItems ? REPORT_PATH : CANNOT_SUBMIT_PATH)
-      .code(statusCodes.seeOther)
-  }
-}
-
-/**
-The page saying an empty report can't be submitted.
-*/
-
-export const cannotSubmitController = {
-  async handler(request, h) {
-    const report = await getChosenReport(request)
-    if (!report?.isEditable) {
-      return h.redirect(FACILITIES_PATH)
-    }
-    const language = request.app?.language ?? DEFAULT_LANG
-    const text = (key) => translate(language, `${TEXT}.cannotSubmit.${key}`)
-    return h.view('operators/facility-report/cannot-submit', {
-      pageTitle: text('title'),
-      facilityName: report.facilityName,
-      body: text('body'),
-      returnLink: text('returnLink'),
-      returnHref: REPORT_PATH
-    })
-  }
-}
-// The report chosen on the facility list, from the backend, or null when
-// none has been chosen in this session.
-async function getChosenReport(request) {
-  const reportId = request.yar.get(SESSION_KEY)?.reportId
-  return reportId
-    ? getFacilityReport({ credential: getCredential(), reportId })
-    : null
-}
 function toViewModel(report, language) {
   const text = (key) => translate(language, `${TEXT}.${key}`)
   return {
@@ -112,7 +46,7 @@ function toViewModel(report, language) {
       title: text(`sections.${key}.title`),
       emptyText: text(`sections.${key}.empty`),
       addText: text('add'),
-      addHref: '#'
+      addHref: ADD_HREFS[key] ?? '#'
     })),
     noDataSummary: text('noDataSummary'),
     noDataText: text('noDataText'),

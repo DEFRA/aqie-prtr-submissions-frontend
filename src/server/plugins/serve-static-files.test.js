@@ -25,5 +25,19 @@ describe('#serveStaticFiles', () => {
 
       expect(statusCode).toBe(statusCodes.noContent)
     })
+
+    test('Should serve the forms engine scripts and the chunks they load', async () => {
+      const script = await server.inject({
+        method: 'GET',
+        url: '/forms-engine/javascripts/shared.min.js'
+      })
+      const chunk = await server.inject({
+        method: 'GET',
+        url: '/forms-engine/javascripts/vendor/accessible-autocomplete.min.js'
+      })
+
+      expect(script.statusCode).toBe(statusCodes.ok)
+      expect(chunk.statusCode).toBe(statusCodes.ok)
+    })
   })
 })

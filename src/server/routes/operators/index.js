@@ -2,12 +2,14 @@ import Joi from 'joi'
 
 import { modules } from '#/config/modules.js'
 import { facilitiesController } from './facilities/controller.js'
+import { cannotSubmitController } from './facility-report/cannot-submit/controller.js'
+import { facilityReportController } from './facility-report/controller.js'
+import { openFacilityReportController } from './facility-report/open-report/controller.js'
 import {
-  cannotSubmitController,
-  facilityReportController,
-  openFacilityReportController,
-  submitReportController
-} from './facility-report/controller.js'
+  selectReleaseTypeController,
+  submitReleaseTypeController
+} from './facility-report/select-release-type/controller.js'
+import { submitReportController } from './facility-report/submit-report/controller.js'
 import { missingFacilityController } from './missing-facility/controller.js'
 import { notResponsibleController } from './not-responsible/controller.js'
 
@@ -59,6 +61,16 @@ export const operators = {
           method: 'GET',
           path: `/${prefix}/facility-report/cannot-submit`,
           ...cannotSubmitController
+        },
+        {
+          method: 'GET',
+          path: `/${prefix}/facility-report/pollutant-release/select-type`,
+          ...selectReleaseTypeController
+        },
+        {
+          method: 'POST',
+          path: `/${prefix}/facility-report/pollutant-release/select-type`,
+          ...submitReleaseTypeController
         },
         {
           method: 'GET',

@@ -4,7 +4,10 @@ import { health } from '../routes/health/index.js'
 import { cookies } from '../routes/cookies/controller.js'
 import { operators } from '../routes/operators/index.js'
 import { nationalRegulators } from '../routes/national-regulators/index.js'
-import { serveStaticFiles } from './serve-static-files.js'
+import {
+  serveFormsEngineScripts,
+  serveStaticFiles
+} from './serve-static-files.js'
 import { config } from '#/config/config.js'
 
 export const router = {
@@ -12,6 +15,7 @@ export const router = {
     name: 'router',
     async register(server) {
       await server.register([inert])
+      await server.register([serveFormsEngineScripts])
       // Health-check route. Used by platform to check if service is running, do not remove!
       await server.register([health])
       // Cookie consent & policy page

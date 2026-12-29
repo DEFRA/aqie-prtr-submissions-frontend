@@ -85,4 +85,19 @@ describe('api client', () => {
       })
     )
   })
+
+  test('sends a JSON body and the credential on PUT', async () => {
+    const fetchMock = stubFetch({
+      ok: true,
+      status: 200,
+      json: async () => ({})
+    })
+
+    await api.put('/drafts', { page: 'amount' }, { credential: 'abc' })
+
+    const [, options] = fetchMock.mock.calls[0]
+    expect(options.method).toBe('PUT')
+    expect(options.body).toBe(JSON.stringify({ page: 'amount' }))
+    expect(options.headers.authorization).toBe('Bearer abc')
+  })
 })

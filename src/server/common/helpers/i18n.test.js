@@ -8,6 +8,15 @@ describe('#i18n', () => {
     expect(translate('cy', 'common.errorSummaryTitle')).toBe('Mae problem')
   })
 
+  test('Should keep the text of a page and of the page folders inside it', () => {
+    expect(translate('en-GB', 'operators.facility-report.submit')).toBe(
+      'Submit'
+    )
+    expect(
+      translate('en-GB', 'operators.facility-report.cannot-submit.title')
+    ).toBe('You cannot submit this report yet')
+  })
+
   test('Should fall back to the key when missing', () => {
     expect(translate('cy', 'missing.key')).toBe('missing.key')
   })
