@@ -5,3 +5,5 @@ export const FACILITY_NAME_KEY = 'selectedFacilityName'
 // The pollutant lists a person was offered, per report.
 export const OFFERED_LISTS_KEY = 'offeredPollutantLists'
 export const LANGUAGE_SESSION_KEY = 'language'
+// The facility chosen on the start report page, before its report is opened.
+export const NATIONAL_ID_KEY = 'selectedNationalId'

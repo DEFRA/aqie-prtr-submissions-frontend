@@ -82,7 +82,8 @@ describe('pollutant release form journey', () => {
   // Chooses a facility on the list, as the browser does: its form posts the National ID.
   async function selectFacility() {
     await get('/operators/select-facility')
-    return post('/operators/facility-report', { nationalId: 'MOCK-3' })
+    await post('/operators/facility-report', { nationalId: 'MOCK-3' })
+    return post('/operators/start-report', { nationalId: 'MOCK-3' })
   }
 
   async function startWith(releaseType) {

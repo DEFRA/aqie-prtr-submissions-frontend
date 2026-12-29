@@ -1,6 +1,7 @@
 import {
   FACILITIES_PATH,
-  REPORT_PATH
+  REPORT_PATH,
+  START_PATH
 } from '#/server/common/constants/operator-paths.js'
 import { DEFAULT_LANG, translate } from '#/server/common/helpers/i18n.js'
 import { journeyPath, findJourney } from '#/server/plugins/forms/journeys.js'
@@ -40,7 +41,7 @@ function toViewModel(report, language) {
     pageTitle: text('title')
       .replace('{name}', () => report.facilityName)
       .replace('{year}', () => report.reportingYear),
-    backLink: { href: FACILITIES_PATH },
+    backLink: { href: START_PATH },
     intro: text('intro'),
     sections: SECTION_KEYS.map((key) => ({
       title: text(`sections.${key}.title`),

@@ -7,19 +7,34 @@ export const assignedFacilities = {
       reportId: '665f1c2a9b1e8a0012345678',
       nationalId: 'MOCK-1',
       facilityName: 'Celsa Manufacturing (UK) Limited, Tremorfa Melt Shop',
-      status: 'in-progress'
+      status: 'in-progress',
+      address: {
+        streetName: 'Tremorfa Industrial Estate',
+        cityName: 'Cardiff',
+        postcode: 'CF24 2QW'
+      }
     },
     {
       reportId: '665f1c2a9b1e8a0012345679',
       nationalId: 'MOCK-2',
       facilityName: 'Celsa Cardiff Scrap Yard',
-      status: 'submitted'
+      status: 'submitted',
+      address: {
+        streetName: 'Mary Avenue',
+        cityName: 'Birtley',
+        postcode: 'DH3 1JF'
+      }
     },
     {
       reportId: null,
       nationalId: 'MOCK-3',
       facilityName: 'Celsa Swansea Scrap Yard',
-      status: 'not-started'
+      status: 'not-started',
+      address: {
+        streetName: 'Graigola Wharf, King’s Dock',
+        cityName: 'Swansea',
+        postcode: 'SA1 8QT'
+      }
     }
   ]
 }

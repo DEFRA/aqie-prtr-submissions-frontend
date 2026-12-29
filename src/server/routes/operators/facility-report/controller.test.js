@@ -2,8 +2,8 @@ import { describe, test, expect, vi, beforeEach } from 'vitest'
 import { facilityReportController } from './controller.js'
 import { getFacilityReport } from './service.js'
 import {
-  FACILITIES_PATH,
-  REPORT_PATH
+  REPORT_PATH,
+  START_PATH
 } from '#/server/common/constants/operator-paths.js'
 import {
   REPORT,
@@ -39,7 +39,7 @@ describe('the report page', () => {
     )
     expect(context).toMatchObject({
       pageTitle: 'Celsa Swansea report for 2025',
-      backLink: { href: FACILITIES_PATH },
+      backLink: { href: START_PATH },
       submitHref: `${REPORT_PATH}/submit`
     })
     expect(context.sections.map((section) => section.title)).toEqual([
