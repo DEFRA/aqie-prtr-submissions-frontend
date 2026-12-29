@@ -5,9 +5,9 @@ import {
   submitReleaseTypeController
 } from './controller.js'
 import { getFacilityReport } from '../service.js'
+import { REPORT_PATH } from '#/server/common/constants/operator-paths.js'
 import {
   REPORT,
-  REPORT_PATH,
   chosenRequest,
   h,
   testNeedsChosenReport

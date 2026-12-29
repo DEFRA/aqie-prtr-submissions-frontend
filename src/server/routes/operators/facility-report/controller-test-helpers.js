@@ -1,11 +1,6 @@
 import { expect, test, vi } from 'vitest'
-import {
-  FACILITIES_PATH,
-  REPORT_PATH
-} from '#/server/common/constants/operator-paths.js'
+import { FACILITIES_PATH } from '#/server/common/constants/operator-paths.js'
 
-export { REPORT_PATH }
-export const LIST_PATH = FACILITIES_PATH
 export const REPORT_ID = '0'.repeat(24)
 export const REPORT = {
   reportingYear: 2025,
@@ -42,7 +37,7 @@ export function testNeedsChosenReport(controller, getFacilityReport) {
     const result = await controller.handler(makeRequest(), h)
 
     expect(getFacilityReport).not.toHaveBeenCalled()
-    expect(result.redirectedTo).toBe(LIST_PATH)
+    expect(result.redirectedTo).toBe(FACILITIES_PATH)
   })
 
   test('goes back to the list when the report has been submitted', async () => {
@@ -50,6 +45,6 @@ export function testNeedsChosenReport(controller, getFacilityReport) {
 
     const result = await controller.handler(chosenRequest(), h)
 
-    expect(result.redirectedTo).toBe(LIST_PATH)
+    expect(result.redirectedTo).toBe(FACILITIES_PATH)
   })
 }
